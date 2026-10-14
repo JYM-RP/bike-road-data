@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data, lives in OneDrive and local folders, never in Git
+data/*
+!data/raw/
+data/raw/*
+!data/raw/.gitkeep
