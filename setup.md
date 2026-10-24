@@ -10,9 +10,9 @@ In VS Code: **Ctrl+Shift+P** (**Cmd+Shift+P** on Mac) → **Git: Clone** → pas
 
 Open a terminal in VS Code and run:
 
-| | Windows | Mac / Linux |
-| --- | --- | --- |
-| Create | `python -m venv .venv` | `python3 -m venv .venv` |
+|         | Windows                  | Mac / Linux                 |
+| ------- | ------------------------ | --------------------------- |
+| Create  | `python -m venv .venv`   | `python3 -m venv .venv`     |
 | Turn on | `.venv\Scripts\activate` | `source .venv/bin/activate` |
 
 You should now see `(.venv)` at the start of the terminal line.
