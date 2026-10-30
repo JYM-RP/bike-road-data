@@ -224,3 +224,7 @@ data/*
 !data/raw/
 data/raw/*
 !data/raw/.gitkeep
+
+
+#added by maria:
+maps/
