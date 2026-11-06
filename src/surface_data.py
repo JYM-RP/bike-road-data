@@ -103,6 +103,12 @@ NAME_FIXES = {
 
 SPEED_ORDER = ["slow", "normal", "fast"]
 
+# Stretches that should not be used at all. The recordings stay in the raw
+# data; they are only left out here, so the whole group drops the same ones.
+EXCLUDED_STRETCHES = {
+    "G3": "should have been deleted (decided by the group)",
+}
+
 
 def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     """
@@ -120,6 +126,7 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
       3. Fix known typos (NAME_FIXES).
       4. Drop double uploads: the same ride uploaded twice gets two uploadIds,
          but has the same name, rider and file size. We keep the first one.
+      5. Drop stretches listed in EXCLUDED_STRETCHES.
     `label` is set to the surface, since pilot 2 has no finer labels.
     """
     recs = pd.read_csv(raw_dir / "recordings.csv")
@@ -140,6 +147,9 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     duplicates = df.loc[dup, "name"].sort_values().tolist()
     df = df[~dup].copy()
 
+    excluded = df.loc[df["stretch"].isin(EXCLUDED_STRETCHES), "name"].sort_values().tolist()
+    df = df[~df["stretch"].isin(EXCLUDED_STRETCHES)].copy()
+
     df["start_time"] = df["date"] + " " + df["time"].str.replace("-", ":")
     df["label"] = df["surface"]
     df["pilot"] = 2
@@ -153,6 +163,7 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     if verbose:
         print(f"{len(df)} pilot 2 rides kept")
         print(f"{len(duplicates)} double uploads dropped: {duplicates}")
+        print(f"{len(excluded)} rides on excluded stretches {sorted(EXCLUDED_STRETCHES)} dropped: {excluded}")
         print(f"{len(skipped)} recordings not named <surface>_<stretch>_<speed> (left out):")
         for n in skipped:
             print("   ", n)

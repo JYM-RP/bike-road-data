@@ -20,6 +20,13 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, recall_scor
 N_SPLITS = 5      # cross-validation: rides are split into 5 groups
 N_REPEATS = 5     # the whole thing is repeated 5 times with different groupings
 N_TREES = 300     # trees in the random forest
+GROUP_COL = "uploadId"   # what is kept together in one fold: a ride (pilot 1)
+
+# Pilot 2: keep whole stretches together, so the model is always tested on a
+# road it has never seen. 4 folds, because there are only 4 cobblestone
+# stretches: then every test fold gets exactly one.
+PILOT2_GROUP_COL = "stretch"
+PILOT2_N_SPLITS = 4
 
 
 def make_model(seed=0):
@@ -32,10 +39,11 @@ def make_model(seed=0):
                                   random_state=seed, n_jobs=-1)
 
 
-def cross_val_predict_by_ride(win, features, seed=0, model="forest", n_splits=N_SPLITS):
+def cross_val_predict_by_ride(win, features, seed=0, model="forest", n_splits=N_SPLITS,
+                              group_col=GROUP_COL):
     """
     Predict a surface for every window, using models that never saw that
-    window's ride.
+    window's ride (group_col="uploadId") or stretch (group_col="stretch").
 
     The rides are divided into `n_splits` groups with about the same mix of
     surfaces in each (StratifiedGroupKFold). Each group takes a turn as the
@@ -44,19 +52,22 @@ def cross_val_predict_by_ride(win, features, seed=0, model="forest", n_splits=N_
 
     model="forest"   the random forest on `features`
     model="majority" always guess the most common surface in the training data
+    model=<function> any other model: a function that takes a seed and returns
+                     a new, untrained scikit-learn model (e.g. nn_model.make_mlp())
     """
     X = win[features].to_numpy()
     y = win["surface"].astype(str).to_numpy()
-    rides = win["uploadId"].to_numpy()
+    groups = win[group_col].to_numpy()
 
     pred = np.empty(len(win), dtype=object)
     folds = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    for train, test in folds.split(X, y, groups=rides):
-        assert not set(rides[train]) & set(rides[test])   # no ride in both
+    for train, test in folds.split(X, y, groups=groups):
+        assert not set(groups[train]) & set(groups[test])   # no ride/stretch in both
         if model == "majority":
             pred[test] = pd.Series(y[train]).mode()[0]
         else:
-            clf = make_model(seed).fit(X[train], y[train])
+            build = make_model if model == "forest" else model
+            clf = build(seed).fit(X[train], y[train])
             pred[test] = clf.predict(X[test])
     return pred
 
@@ -78,10 +89,11 @@ def scores(y_true, y_pred, classes):
     return out
 
 
-def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=N_SPLITS):
+def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=N_SPLITS,
+             group_col=GROUP_COL):
     """
-    Run the ride-based cross-validation `n_repeats` times with different
-    groupings of rides, and return:
+    Run the cross-validation `n_repeats` times with different groupings of
+    rides (or stretches, with group_col="stretch"), and return:
       summary  one row: the average score over the repeats, and the spread (std)
       pred     the predictions from the first repeat, one per window, for
                confusion matrices and ride-level results
@@ -92,7 +104,8 @@ def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=
     y = win["surface"].astype(str).to_numpy()
     runs, first_pred = [], None
     for seed in range(n_repeats):
-        pred = cross_val_predict_by_ride(win, features, seed=seed, model=model, n_splits=n_splits)
+        pred = cross_val_predict_by_ride(win, features, seed=seed, model=model,
+                                         n_splits=n_splits, group_col=group_col)
         if first_pred is None:
             first_pred = pred
         runs.append(scores(y, pred, classes))
@@ -101,6 +114,9 @@ def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=
     summary["balanced_accuracy_std"] = runs["balanced_accuracy"].std()
     summary.insert(0, "windows", len(win))
     summary.insert(1, "rides", win["uploadId"].nunique())
+    if group_col != "uploadId":
+        plural = {"stretch": "stretches"}.get(group_col, f"{group_col}s")
+        summary.insert(2, plural, win[group_col].nunique())
     return summary, pd.Series(first_pred, index=win.index, name="predicted")
 
 
