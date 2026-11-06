@@ -109,6 +109,14 @@ EXCLUDED_STRETCHES = {
     "G3": "should have been deleted (decided by the group)",
 }
 
+# Pilot 2 asphalt stretches were chosen on purpose as smooth or rough asphalt.
+# Same names as the pilot 1 labels, so `label` means the same in both pilots.
+# Gravel and cobblestone stretches get their surface as label.
+PILOT2_ASPHALT_LABELS = {
+    "A1": "flat", "A3": "flat", "A5": "flat", "A7": "flat",
+    "A2": "poor_pavement", "A4": "poor_pavement", "A6": "poor_pavement", "A8": "poor_pavement",
+}
+
 
 def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     """
@@ -127,7 +135,8 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
       4. Drop double uploads: the same ride uploaded twice gets two uploadIds,
          but has the same name, rider and file size. We keep the first one.
       5. Drop stretches listed in EXCLUDED_STRETCHES.
-    `label` is set to the surface, since pilot 2 has no finer labels.
+    `label` is flat / poor_pavement for asphalt (PILOT2_ASPHALT_LABELS), and
+    the surface for gravel and cobblestone, like the pilot 1 labels.
     """
     recs = pd.read_csv(raw_dir / "recordings.csv")
     pilot1 = set(pd.read_csv(repo_root / "labels.csv")["uploadId"])
@@ -151,12 +160,16 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     df = df[~df["stretch"].isin(EXCLUDED_STRETCHES)].copy()
 
     df["start_time"] = df["date"] + " " + df["time"].str.replace("-", ":")
-    df["label"] = df["surface"]
+    is_asphalt = df["surface"] == "asphalt"
+    df["label"] = df["surface"].where(~is_asphalt, df["stretch"].map(PILOT2_ASPHALT_LABELS))
+    unknown = sorted(df.loc[df["label"].isna(), "stretch"].unique())
+    if unknown:   # a new asphalt stretch: add it to PILOT2_ASPHALT_LABELS
+        print(f"WARNING: asphalt stretches without a flat/poor_pavement label: {unknown}")
     df["pilot"] = 2
     df["zip_path"] = df["uploadId"].map(lambda u: raw_dir / f"{u}.zip")
     df["zip_exists"] = df["zip_path"].map(Path.exists)
 
-    df["label"] = pd.Categorical(df["label"], SURFACE_ORDER, ordered=True)
+    df["label"] = pd.Categorical(df["label"], LABEL_ORDER, ordered=True)
     df["surface"] = pd.Categorical(df["surface"], SURFACE_ORDER, ordered=True)
     df["speed_class"] = pd.Categorical(df["speed_class"], SPEED_ORDER, ordered=True)
 
