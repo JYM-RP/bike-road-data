@@ -89,6 +89,26 @@ def scores(y_true, y_pred, classes):
     return out
 
 
+def balanced_accuracy_equal_groups(y_true, y_pred, groups, classes):
+    """
+    Balanced accuracy where every group (e.g. every stretch) counts equally,
+    no matter how many windows it has.
+
+    1. For each stretch: the share of its windows predicted correctly.
+    2. For each surface: the average over its stretches.
+    3. The average over the surfaces.
+
+    Why: in pilot 2 the shared stretches (ridden by all three riders) have
+    about three times as many windows. C4 alone is 75% of the cobblestone
+    windows, so the normal score mostly measures C4. Here C4 counts as 1 of
+    the 4 cobblestone stretches.
+    """
+    df = pd.DataFrame({"surface": y_true, "group": groups, "correct": y_true == y_pred})
+    per_group = df.groupby(["surface", "group"])["correct"].mean()
+    per_surface = per_group.groupby(level="surface").mean()
+    return per_surface.reindex(classes).mean()
+
+
 def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=N_SPLITS,
              group_col=GROUP_COL):
     """
@@ -99,16 +119,25 @@ def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=
                confusion matrices and ride-level results
     With so few rides, the score depends on which rides end up in the test
     groups. Repeating shows how much it jumps around.
+
+    When grouping by something other than ride (e.g. stretch), the summary
+    also has balanced_accuracy_per_<group>: the same score, but with every
+    stretch counting equally (see balanced_accuracy_equal_groups).
     """
     classes = [c for c in win["surface"].cat.categories if c in set(win["surface"].astype(str))]
     y = win["surface"].astype(str).to_numpy()
+    groups = win[group_col].to_numpy()
+    equal_col = f"balanced_accuracy_per_{group_col}"
     runs, first_pred = [], None
     for seed in range(n_repeats):
         pred = cross_val_predict_by_ride(win, features, seed=seed, model=model,
                                          n_splits=n_splits, group_col=group_col)
         if first_pred is None:
             first_pred = pred
-        runs.append(scores(y, pred, classes))
+        run = scores(y, pred, classes)
+        if group_col != "uploadId":
+            run[equal_col] = balanced_accuracy_equal_groups(y, pred, groups, classes)
+        runs.append(run)
     runs = pd.DataFrame(runs)
     summary = runs.mean().to_frame(name).T
     summary["balanced_accuracy_std"] = runs["balanced_accuracy"].std()
