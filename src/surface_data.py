@@ -16,6 +16,7 @@ so the original `label` column is kept and the mapping is in one place.
 """
 
 import os
+import re
 import zipfile
 from pathlib import Path
 
@@ -80,14 +81,98 @@ def load_surface_labels(repo_root, raw_dir):
     return df.sort_values(["surface", "label", "start_time"]).reset_index(drop=True)
 
 
+# ---------------------------------------------------------------------------
+# Pilot 2: labels come from the recording name, not from labels.csv
+# ---------------------------------------------------------------------------
+
+# <surface>_<stretch>_<speed>-<timestamp>.zip, e.g. gravel_G2_slow-2026-10-26_11-18-05.zip
+# (Sensor Logger adds the timestamp.)
+PILOT2_NAME = re.compile(
+    r"^(?P<surface>[a-z]+)_(?P<stretch>[a-z]\d+)_(?P<speed_class>[a-z]+)"
+    r"(?:_\d+)?"     # optional repeat number, e.g. asphalt_A5_fast_2
+    r"-(?P<date>\d{4}-\d\d-\d\d)_(?P<time>\d\d-\d\d-\d\d)",
+    re.IGNORECASE,
+)
+
+# Typos found in the recording names -> the word that was meant.
+# The files themselves are never renamed; the fix happens only here.
+NAME_FIXES = {
+    "cobbleestone": "cobblestone",
+    "medium": "normal",
+}
+
+SPEED_ORDER = ["slow", "normal", "fast"]
+
+
+def load_pilot2_labels(repo_root, raw_dir, verbose=True):
+    """
+    One row per pilot 2 recording, with the same columns as load_surface_labels()
+    plus:
+      name         the original recording name (kept as it is, typos and all)
+      stretch      which piece of road, e.g. G2
+      speed_class  slow / normal / fast, as the rider intended
+      pilot        2
+
+    Steps:
+      1. Take all recordings in recordings.csv that are not pilot 1 (labels.csv).
+      2. Keep the ones whose name follows <surface>_<stretch>_<speed>.
+         Commutes, test routes etc. are left out.
+      3. Fix known typos (NAME_FIXES).
+      4. Drop double uploads: the same ride uploaded twice gets two uploadIds,
+         but has the same name, rider and file size. We keep the first one.
+    `label` is set to the surface, since pilot 2 has no finer labels.
+    """
+    recs = pd.read_csv(raw_dir / "recordings.csv")
+    pilot1 = set(pd.read_csv(repo_root / "labels.csv")["uploadId"])
+    recs = recs[~recs["uploadId"].isin(pilot1)]
+
+    parts = recs["name"].str.extract(PILOT2_NAME)
+    for col in ["surface", "speed_class"]:
+        parts[col] = parts[col].str.lower().replace(NAME_FIXES)
+    parts["stretch"] = parts["stretch"].str.upper()
+    df = pd.concat([recs[["uploadId", "name", "userId", "size"]], parts], axis=1)
+
+    ok = df["surface"].isin(SURFACE_ORDER) & df["speed_class"].isin(SPEED_ORDER)
+    skipped = df.loc[~ok, "name"].sort_values().tolist()
+    df = df[ok]
+
+    dup = df.duplicated(subset=["name", "userId", "size"], keep="first")
+    duplicates = df.loc[dup, "name"].sort_values().tolist()
+    df = df[~dup].copy()
+
+    df["start_time"] = df["date"] + " " + df["time"].str.replace("-", ":")
+    df["label"] = df["surface"]
+    df["pilot"] = 2
+    df["zip_path"] = df["uploadId"].map(lambda u: raw_dir / f"{u}.zip")
+    df["zip_exists"] = df["zip_path"].map(Path.exists)
+
+    df["label"] = pd.Categorical(df["label"], SURFACE_ORDER, ordered=True)
+    df["surface"] = pd.Categorical(df["surface"], SURFACE_ORDER, ordered=True)
+    df["speed_class"] = pd.Categorical(df["speed_class"], SPEED_ORDER, ordered=True)
+
+    if verbose:
+        print(f"{len(df)} pilot 2 rides kept")
+        print(f"{len(duplicates)} double uploads dropped: {duplicates}")
+        print(f"{len(skipped)} recordings not named <surface>_<stretch>_<speed> (left out):")
+        for n in skipped:
+            print("   ", n)
+
+    cols = ["uploadId", "name", "start_time", "label", "surface", "stretch",
+            "speed_class", "userId", "pilot", "zip_path", "zip_exists"]
+    return df[cols].sort_values(["surface", "stretch", "start_time"]).reset_index(drop=True)
+
+
 def read_sensor(zip_path, name):
-    """Read one sensor CSV (e.g. 'Accelerometer') from a recording zip. None if missing."""
+    """Read one sensor CSV (e.g. 'Accelerometer') from a recording zip. None if missing or empty."""
     with zipfile.ZipFile(zip_path) as zf:
         match = [n for n in zf.namelist() if Path(n).name == f"{name}.csv"]
         if not match:
             return None
         with zf.open(match[0]) as f:
-            return pd.read_csv(f)
+            try:
+                return pd.read_csv(f)
+            except pd.errors.EmptyDataError:   # the file exists but has nothing in it
+                return None
 
 
 # Seconds cut from the start and end of every ride (pushing off, braking).

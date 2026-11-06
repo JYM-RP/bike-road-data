@@ -24,6 +24,10 @@ MIN_FILL = 0.9        # a window needs at least 90% of the samples it should hav
 # put more energy into the higher bands.
 FREQ_BANDS = [(0.5, 5), (5, 10), (10, 20), (20, 50)]
 
+# Extra ride information copied onto every window when the ride table has it
+# (pilot 2). These are bookkeeping, never features.
+EXTRA_META = ["stretch", "speed_class", "pilot"]
+
 
 def window_starts(t_first, t_last, window_s=WINDOW_S, step_s=STEP_S):
     """Start times of all windows that fit completely inside [t_first, t_last]."""
@@ -170,6 +174,7 @@ def build_window_table(data, recs, **kwargs):
     which ride and person a window came from (needed for a fair train/test split).
     """
     meta_cols = ["uploadId", "label", "surface", "userId"]
+    meta_cols += [c for c in EXTRA_META if c in data.columns]   # pilot 2 has these
     parts = []
     for row in data[meta_cols].itertuples(index=False):
         rows = make_windows(recs[row.uploadId], **kwargs)
@@ -182,15 +187,16 @@ def build_window_table(data, recs, **kwargs):
     first = meta_cols + ["window", "t_start", "n_samples", "lat", "lon", "speed_kmh",
                          "too_short", "too_slow", "keep"]
     win = win[first + [c for c in win.columns if c not in first]]
-    for c in ["label", "surface"]:
-        win[c] = pd.Categorical(win[c], data[c].cat.categories, ordered=True)
+    for c in ["label", "surface", "speed_class"]:
+        if c in data.columns:
+            win[c] = pd.Categorical(win[c], data[c].cat.categories, ordered=True)
     return win
 
 
 def feature_columns(win):
     """The columns the model should learn from (everything except labels and bookkeeping)."""
     skip = {"uploadId", "label", "surface", "userId", "window", "t_start",
-            "n_samples", "lat", "lon", "too_short", "too_slow", "keep"}
+            "n_samples", "lat", "lon", "too_short", "too_slow", "keep", *EXTRA_META}
     return [c for c in win.columns if c not in skip]
 
 
