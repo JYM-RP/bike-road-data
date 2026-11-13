@@ -15,7 +15,7 @@ uses the same values.
 import numpy as np
 import pandas as pd
 
-WINDOW_S = 3.0        # length of one window in seconds
+WINDOW_S = 2.0        # length of one window in seconds
 STEP_S = 1.0          # how far the next window starts after the previous one (1.0 = 50% overlap)
 MIN_SPEED_KMH = 5.0   # windows slower than this are dropped (standing still, walking the bike)
 MIN_FILL = 0.9        # a window needs at least 90% of the samples it should have
