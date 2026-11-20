@@ -78,6 +78,9 @@ target/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+mlruns/
+mlflow.db
+mlartifacts/
 
 # IPython
 profile_default/

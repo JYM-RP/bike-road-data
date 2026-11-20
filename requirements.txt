@@ -2,7 +2,9 @@ requests
 pandas
 python-dotenv
 matplotlib
+mlflow
 ipykernel
 scikit-learn
+xgboost
 folium
 torch
