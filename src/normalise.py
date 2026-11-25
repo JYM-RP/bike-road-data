@@ -1,11 +1,13 @@
 """
-Make the vibration features independent of the rider's setup (phone, mount, bike).
+Rider normalisation: per-rider scaling with a label-free "smooth riding"-baseline.
+
+Makes the vibration features independent of the rider's setup (phone, mount, bike).
 
 The problem: in pilot 2 all three riders rode the same day 2 roads at about
 the same speed, but one setup measured ~1.4-1.7x the shaking of another. A
 model trained on one setup then reads "amplified rough asphalt" as cobblestone.
 
-The idea (variant B): if a setup amplifies everything by a factor k, its
+The idea: if a setup amplifies everything by a factor k, its
 calm, smooth riding is amplified by k too. So we estimate each rider's
 "smooth riding" level WITHOUT labels, as a low percentile (default P10) of
 their own windows, and divide their amplitude features by it. The factor k
@@ -13,7 +15,7 @@ cancels.
 
     import normalise as nz
     amp = nz.amplitude_features(vibration)
-    win_b, baselines = nz.normalise_per_rider(win, amp)
+    win_p10, baselines = nz.normalise_per_rider(win, amp)
 
 Notes:
 - Only amplitude-type features are divided (AMPLITUDE_FEATURES). Shape
