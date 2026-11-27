@@ -228,3 +228,7 @@ data/raw/*
 
 #added by maria:
 maps/
+# MLflow results (local, browse with: mlflow ui --backend-store-uri sqlite:///mlflow.db)
+mlflow.db
+mlruns/
+mlartifacts/

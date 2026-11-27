@@ -509,3 +509,36 @@ def bootstrap_diff(ps_a, ps_b, n_boot=5000, seed=0):
     obs = stretch_score(a) - stretch_score(b)
     lo, hi = np.percentile(diffs, [2.5, 97.5])
     return {"diff": obs, "ci_low": lo, "ci_high": hi, "share_not_better": (diffs <= 0).mean()}
+
+
+def bootstrap_diff_vs_best(ps_a, others, n_boot=5000, seed=0):
+    """
+    Is A better than ALL the others? One test instead of one per competitor.
+
+    Same redraws as bootstrap_diff (stretches with replacement within each
+    surface), but on each draw: stretch_score(A) minus the HIGHEST score among
+    `others` ({name: per-stretch scores}) on that same draw. A only counts as
+    better if it beats whichever other model is best on that draw.
+
+    Returns the observed difference (A minus the best other), the 95%
+    interval, the share of draws where A was not better (a one-sided p),
+    and which other model was best on the full data.
+    """
+    rng = np.random.default_rng(seed)
+    a = ps_a.sort_index()
+    names = list(others)
+    o = np.vstack([others[n].reindex(a.index).to_numpy() for n in names])   # (models, stretches)
+    surfaces = a.index.get_level_values(0)
+    blocks = [np.flatnonzero(surfaces == s) for s in pd.unique(surfaces)]
+    av = a.to_numpy()
+    diffs = np.empty(n_boot)
+    for i in range(n_boot):
+        picks = [rng.choice(idx, size=len(idx), replace=True) for idx in blocks]
+        sa = np.mean([av[p].mean() for p in picks])
+        so = np.mean([o[:, p].mean(axis=1) for p in picks], axis=0)   # one score per other model
+        diffs[i] = sa - so.max()
+    other_scores = {n: stretch_score(others[n]) for n in names}
+    best = max(other_scores, key=other_scores.get)
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return {"diff": stretch_score(a) - other_scores[best], "ci_low": lo, "ci_high": hi,
+            "share_not_better": (diffs <= 0).mean(), "best_other": best}
