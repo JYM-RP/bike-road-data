@@ -20,17 +20,27 @@ import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import mlflow
 import pandas as pd
 
 import sensor_study as ss
 
 
-def setup(root, experiment):
-    """Point MLflow at the project's local store and pick the experiment."""
+_TABLE_DIR = None   # set by setup(question=...): log_df also saves tables there
+
+
+def setup(root, experiment, question=None):
+    """
+    Point MLflow at the project's local store and pick the experiment.
+    With `question` (e.g. "rq1"), every table logged with log_df is also saved
+    as LaTeX + CSV in <root>/tables/<question>/, for the report.
+    """
+    global _TABLE_DIR
     root = Path(root)
     mlflow.set_tracking_uri(f"sqlite:///{root / 'mlflow.db'}")
     mlflow.set_experiment(experiment)
+    _TABLE_DIR = root / "tables" / question if question else None
     return git_info(root)
 
 
@@ -116,16 +126,29 @@ def log_comparison_vs_best(a, ps_a, others, version, tags=None):
 
 
 def log_figure(fig, root, question, filename):
-    """Save a figure to figures/<question>/ (PNG + PDF, for the report) and attach the PNG to the open run."""
+    """
+    Save a figure to figures/<question>/ as PNG, PDF and PGF, and attach the PNG to the open run.
+    The PGF is for LaTeX (\\input{...pgf}): its text is typeset by the report itself,
+    so it uses the report's font.
+    """
     out = Path(root) / "figures" / question
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f"{filename}.png", dpi=200, bbox_inches="tight")
     fig.savefig(out / f"{filename}.pdf", bbox_inches="tight")
+    with plt.rc_context({"pgf.rcfonts": False}):   # the report's own fonts (rp.style() sets serif)
+        fig.savefig(out / f"{filename}.pgf", bbox_inches="tight")
     if mlflow.active_run():
         mlflow.log_artifact(str(out / f"{filename}.png"), "figures")
     return out / f"{filename}.png"
 
 
 def log_df(df, filename):
-    """Attach a results table to the open run as CSV."""
+    """
+    Attach a results table to the open run as CSV. If setup() got a question,
+    also save it as tables/<question>/<filename>.tex (booktabs, 3 decimals) and .csv.
+    """
     mlflow.log_text(df.to_csv(), f"tables/{filename}.csv")
+    if _TABLE_DIR is not None:
+        _TABLE_DIR.mkdir(parents=True, exist_ok=True)
+        df.to_csv(_TABLE_DIR / f"{filename}.csv")
+        (_TABLE_DIR / f"{filename}.tex").write_text(df.to_latex(float_format="%.3f", escape=True))

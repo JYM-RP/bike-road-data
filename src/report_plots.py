@@ -38,6 +38,7 @@ def nice(name):
 def style():
     plt.rcParams.update({
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+        "font.family": "serif",   # matches the report; also needed for the .pgf versions to be laid out right
         "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold", "axes.titlelocation": "left",
         "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK_2, "text.color": INK,
         "axes.edgecolor": GRID, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
@@ -111,12 +112,19 @@ def forest(comp, title, xlabel="Difference in balanced accuracy (A − B), 95% i
     return fig
 
 
-def steps_line(steps, title, ylabel="Balanced accuracy\n(every stretch counts equally)"):
+def steps_line(steps, title, ylabel="Balanced accuracy\n(every stretch counts equally)", chance=None):
     """
     Forward selection. steps: {version: [(sensor added, score), ...]}.
     The order can differ per version, so every point is labelled with the sensor it added.
+    The y-axis runs from 0 to 1 (like the bar charts start at 0), so small
+    differences between steps don't look bigger than they are.
     """
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.set_ylim(0, 1)
+    if chance is not None:
+        ax.axhline(chance, color=INK_2, lw=1, ls="--")
+        ax.text(0.98, chance, "chance ", color=INK_2, fontsize=8, va="bottom", ha="right",
+                transform=ax.get_yaxis_transform())
     for j, (v, st) in enumerate(steps.items()):
         x = np.arange(1, len(st) + 1)
         sc = [s for _, s in st]
