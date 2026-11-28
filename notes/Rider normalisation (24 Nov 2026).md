@@ -4,10 +4,9 @@ Nov 24, 2026 · @Johan · updated Nov 27 with the z-score comparison
 
 ## What we learned in one minute
 
-We tried to cancel out each rider's setup (phone, mount, bike) by dividing their vibration features by their own "smooth riding" level, estimated without labels (P10 scaling). We compared it with no normalisation (raw) and with our standard normalisation, the per-rider z-score (minus the rider's mean, divided by their standard deviation). P10 scaling **helps when the rider is new but the road is known**, but **doesn't beat the z-score**, and **neither helps when both the rider and the road are new**, which is the realistic crowdsourcing case.
+We tried to cancel out each rider's setup (phone, mount, bike) by dividing their vibration features by their own "smooth riding" level, estimated without labels (P10 scaling). We compared it with no normalisation (raw) and with our standard normalisation, the per-rider z-score (minus the rider's mean, divided by their standard deviation). P10 scaling **doesn't beat the z-score**, and **neither helps when both the rider and the road are new**, which is the realistic crowdsourcing case.
 
 - **The normal pilot 2 test doesn't suffer.** Balanced accuracy 0.65 (raw) → 0.70 (z-score) / 0.68 (P10 scaling) when grouped by stretch.
-- **A new rider on known roads improves clearly.** 0.66 → 0.76 (z-score) / 0.72 (P10 scaling).
 - **A new rider on new roads doesn't improve with either.** 0.64 → 0.64 / 0.64. Asphalt gets better, but gravel gets worse by about as much, most of all with the z-score (gravel 0.47 → 0.33).
 - **A4 is not fixed.** It is still called cobblestone (19% correct with the z-score, 8% with P10 scaling).
 - **The setup is not one volume knob.** Even with a perfect baseline, the riders still differ more on rough roads than on smooth ones, and differently per frequency band. A setup behaves like a filter. That points to **equalising per frequency band** as the next step.
@@ -66,38 +65,34 @@ The z-score is not in this table: after centering, its values sit around 0 and c
 
 ## Model results
 
-Same random forest, vibration features only, three ways of testing:
+Same random forest, vibration features only, two ways of testing:
 
-- **a. By stretch:** the shared pilot 2 cross-validation (4 folds, whole stretches kept together).
-- **b. New rider:** train on two riders, test on the third. The test rider's day 2 roads are still in training, ridden by the others.
-- **c. New rider + new road:** as b, but every stretch the test rider rode is also left out of training. The most realistic test for crowdsourcing.
+- **By stretch:** the shared pilot 2 cross-validation (4 folds, whole stretches kept together). Checks that normalising doesn't hurt the normal case.
+- **New rider + new road:** train on two riders, test on the third, and also leave out of training every stretch the test rider rode. The model has seen neither the test rider's setup nor their roads. The most realistic test for crowdsourcing.
 
-| Test                    | Version     | Balanced accuracy | Per stretch | Asphalt | Gravel | Cobblestone |
-| ----------------------- | ----------- | ----------------- | ----------- | ------- | ------ | ----------- |
-| a. by stretch           | raw         | 0.65              | 0.67        | 0.66    | 0.48   | 0.80        |
-|                         | z-score     | **0.70**          | 0.71        | 0.69    | 0.55   | 0.85        |
-|                         | P10 scaling | 0.68              | 0.70        | 0.67    | 0.53   | 0.83        |
-| b. new rider            | raw         | 0.66              | 0.61        | 0.71    | 0.51   | 0.75        |
-|                         | z-score     | **0.76**          | 0.72        | 0.77    | 0.57   | 0.93        |
-|                         | P10 scaling | 0.72              | 0.71        | 0.76    | 0.55   | 0.86        |
-| c. new rider + new road | raw         | 0.64              | **0.64**    | 0.61    | 0.47   | 0.84        |
-|                         | z-score     | 0.64              | 0.62        | 0.76    | 0.33   | 0.85        |
-|                         | P10 scaling | 0.64              | 0.63        | 0.78    | 0.40   | 0.75        |
+| Test                 | Version     | Balanced accuracy | Per stretch | Asphalt | Gravel | Cobblestone |
+| -------------------- | ----------- | ----------------- | ----------- | ------- | ------ | ----------- |
+| by stretch           | raw         | 0.65              | 0.67        | 0.66    | 0.48   | 0.80        |
+|                      | z-score     | **0.70**          | 0.71        | 0.69    | 0.55   | 0.85        |
+|                      | P10 scaling | 0.68              | 0.70        | 0.67    | 0.53   | 0.83        |
+| new rider + new road | raw         | 0.64              | **0.64**    | 0.61    | 0.47   | 0.84        |
+|                      | z-score     | 0.64              | 0.62        | 0.76    | 0.33   | 0.85        |
+|                      | P10 scaling | 0.64              | 0.63        | 0.78    | 0.40   | 0.75        |
 
 How to read it: balanced accuracy is the average of the three per-surface scores (0.33 = guessing). "Per stretch" is the same, but every stretch counts equally, so C4 (75% of the cobblestone windows) doesn't dominate. Averages over 5 repeats. The spread between repeats is at most 0.006, but that only covers the forest's randomness, not which 3 riders and 16 stretches we happened to have.
 
-- **The z-score is as good as or better than P10 scaling in every test.** It wins in a (0.70 vs 0.68) and b (0.76 vs 0.72), and they tie in c.
-- **In c all three versions score 0.64.** Both normalisations move errors between surfaces instead of removing them: asphalt goes up, gravel goes down. The z-score loses the most gravel (0.33), P10 scaling loses cobblestone instead (0.75).
+- **The z-score is as good as or better than P10 scaling.** It wins by stretch (0.70 vs 0.68), and they tie for new rider + new road.
+- **For new rider + new road all three versions score 0.64.** Both normalisations move errors between surfaces instead of removing them: asphalt goes up, gravel goes down. The z-score loses the most gravel (0.33), P10 scaling loses cobblestone instead (0.75).
 
-**Per test rider** (balanced accuracy, raw / z-score / P10 scaling):
+**Per test rider, new rider + new road** (balanced accuracy):
 
-| Rider             | b. new rider       | c. new rider + new road |
-| ----------------- | ------------------ | ----------------------- |
-| Study Owner (R2)  | 0.63 / 0.71 / 0.72 | 0.72 / **0.63 / 0.64**  |
-| 01a08c29db47 (R1) | 0.64 / 0.80 / 0.74 | 0.52 / 0.61 / 0.61      |
-| d39b06f3fa91 (R3) | 0.70 / 0.78 / 0.74 | 0.71 / 0.73 / 0.69      |
+| Rider             | Raw  | z-score  | P10 scaling |
+| ----------------- | ---- | -------- | ----------- |
+| Study Owner (R2)  | 0.72 | **0.63** | **0.64**    |
+| 01a08c29db47 (R1) | 0.52 | 0.61     | 0.61        |
+| d39b06f3fa91 (R3) | 0.71 | 0.73     | 0.69        |
 
-Study Owner (R2), the setup that shakes the most, gets worse in c with both normalisations.
+Study Owner (R2), the setup that shakes the most, gets worse with both normalisations. 01a08c29db47 (R1), the setup that shakes the least, gains with both.
 
 **Flat vs rough asphalt, new rider + new road** (rows are the true label and add up to 1, raw / z-score / P10 scaling):
 
@@ -112,37 +107,37 @@ After normalising, the model calls more things asphalt: good for asphalt, bad fo
 
 **The failing stretches** (share of windows correct, raw / z-score / P10 scaling):
 
-| Stretch            | Rider             | a. by stretch      | b. new rider       | c. new rider + new road |
-| ------------------ | ----------------- | ------------------ | ------------------ | ----------------------- |
-| A4 (rough asphalt) | Study Owner (R2)  | 0.07 / 0.19 / 0.08 | 0.58 / 0.29 / 0.36 | 0.34 / 0.35 / 0.49      |
-| A8 (rough asphalt) | Study Owner (R2)  | 0.30 / 0.37 / 0.34 | 0.62 / 0.83 / 0.82 | 0.50 / 0.93 / 0.78      |
-| A8 (rough asphalt) | 01a08c29db47 (R1) | 0.84 / 0.69 / 0.74 | 0.95 / 0.77 / 0.79 | 0.98 / 0.66 / 0.83      |
-| A8 (rough asphalt) | d39b06f3fa91 (R3) | 0.65 / 0.75 / 0.73 | 0.63 / 0.82 / 0.77 | 0.39 / 0.69 / 0.64      |
-| G5 (gravel)        | 01a08c29db47 (R1) | 0.39 / 0.69 / 0.58 | 0.30 / 0.81 / 0.58 | 0.02 / 0.49 / 0.23      |
-| G5 (gravel)        | d39b06f3fa91 (R3) | 0.29 / 0.37 / 0.40 | 0.65 / 0.76 / 0.78 | 0.68 / 0.79 / 0.76      |
-| G5 (gravel)        | Study Owner (R2)  | 0.64 / 0.56 / 0.57 | 0.83 / 0.50 / 0.61 | 0.89 / **0.14 / 0.45**  |
+| Stretch            | Rider             | By stretch         | New rider + new road   |
+| ------------------ | ----------------- | ------------------ | ---------------------- |
+| A4 (rough asphalt) | Study Owner (R2)  | 0.07 / 0.19 / 0.08 | 0.34 / 0.35 / 0.49     |
+| A8 (rough asphalt) | Study Owner (R2)  | 0.30 / 0.37 / 0.34 | 0.50 / 0.93 / 0.78     |
+| A8 (rough asphalt) | 01a08c29db47 (R1) | 0.84 / 0.69 / 0.74 | 0.98 / 0.66 / 0.83     |
+| A8 (rough asphalt) | d39b06f3fa91 (R3) | 0.65 / 0.75 / 0.73 | 0.39 / 0.69 / 0.64     |
+| G5 (gravel)        | 01a08c29db47 (R1) | 0.39 / 0.69 / 0.58 | 0.02 / 0.49 / 0.23     |
+| G5 (gravel)        | d39b06f3fa91 (R3) | 0.29 / 0.37 / 0.40 | 0.68 / 0.79 / 0.76     |
+| G5 (gravel)        | Study Owner (R2)  | 0.64 / 0.56 / 0.57 | 0.89 / **0.14 / 0.45** |
 
-- **A8 for Study Owner (R2)** improves a lot with both once the rider is new (b and c), most with the z-score.
-- **G5 for 01a08c29db47 (R1) and d39b06f3fa91 (R3)** improves with both in every test, more with the z-score.
+- **A8 for Study Owner (R2)** improves a lot with both for new rider + new road, most with the z-score.
+- **G5 for 01a08c29db47 (R1) and d39b06f3fa91 (R3)** improves with both in both tests, more with the z-score.
 - **A4 stays the problem.** Only Study Owner (R2) rode it, and it still looks rougher than the other riders' rough asphalt after either normalisation.
-- **G5 for Study Owner (R2) gets worse** in every test, worst with the z-score (0.89 → 0.14 in c). After normalising, their gravel looks like asphalt. The same happens to their other gravel stretch, G2 (0.56 / 0.13 / 0.32 in c).
+- **G5 for Study Owner (R2) gets worse** in both tests, worst with the z-score (0.89 → 0.14 for new rider + new road). After normalising, their gravel looks like asphalt. The same happens to their other gravel stretch, G2 (0.56 / 0.13 / 0.32).
 
 ## Which baseline works best?
 
-The same tests b and c with other quantiles as the baseline, plus each rider's median on flat asphalt. That last one uses labels, so a new user wouldn't have it. It shows what a single per-rider factor can do when it lands on the same road type for everyone.
+The new rider + new road test with other quantiles as the baseline, plus each rider's median on flat asphalt. That last one uses labels, so a new user wouldn't have it. It shows what a single per-rider factor can do when it lands on the same road type for everyone.
 
-| Baseline                  | b. new rider | c. new rider + new road |
-| ------------------------- | ------------ | ----------------------- |
-| none (raw)                | 0.66         | 0.64                    |
-| z-score (for comparison)  | 0.76         | 0.64                    |
-| P5                        | 0.73         | 0.65                    |
-| **P10**                   | **0.72**     | **0.64**                |
-| P25                       | 0.76         | 0.66                    |
-| median (P50)              | 0.76         | 0.67                    |
-| flat-asphalt median (labels) | 0.74      | 0.66                    |
+| Baseline                     | Balanced accuracy | Per stretch | Asphalt | Gravel | Cobblestone |
+| ---------------------------- | ----------------- | ----------- | ------- | ------ | ----------- |
+| none (raw)                   | 0.64              | 0.64        | 0.61    | 0.47   | 0.84        |
+| z-score (for comparison)     | 0.64              | 0.62        | 0.76    | 0.33   | 0.85        |
+| P5                           | 0.65              | 0.65        | 0.79    | 0.40   | 0.77        |
+| **P10**                      | **0.64**          | 0.63        | 0.78    | 0.40   | 0.75        |
+| P25                          | 0.66              | 0.64        | 0.74    | 0.43   | 0.82        |
+| median (P50)                 | 0.67              | 0.67        | 0.74    | 0.46   | 0.82        |
+| flat-asphalt median (labels) | 0.66              | 0.66        | 0.79    | 0.41   | 0.79        |
 
-- **P10 is not the best choice here.** The median does best in both tests, even better than the flat-asphalt median. It ties with the z-score in b (0.76) and is a little better in c (0.67 vs 0.64).
-- **The differences on new roads are small** (0.64–0.67). With only 3 riders, we can't tell them apart with confidence.
+- **P10 is not the best choice here.** The median does best, a little above the flat-asphalt median (0.66) and the z-score (0.64).
+- **The differences are small** (0.64–0.67). With only 3 riders, we can't tell them apart with confidence.
 - **The median is riskier for an app.** The higher the quantile, the more it reflects the rough surfaces the rider happens to ride. Notebook 11 showed that a user who rides mostly cobblestone breaks every per-rider method it tested.
 
 ## What's left: a gain that depends on surface and frequency
@@ -169,7 +164,7 @@ One factor per rider can make flat asphalt agree, but not rough asphalt and cobb
 1. **Equalise per frequency band.** Give each band its own baseline instead of one factor per feature. Or add features that describe the shape of the spectrum (each band's share of the total) next to the overall level.
 2. **Test the 10–20 Hz band on its own.** It looks the most stable across setups, so check how much it separates the surfaces.
 3. **Look at A4 separately.** Scaling doesn't fix it, so check the photos: is it rougher than the other rough asphalt stretches?
-4. **Keep test c as the main test** for setup ideas. Test b looks good too easily, because the road is already known from the other riders.
+4. **Keep new rider + new road as the main test** for setup ideas. We dropped the new-rider-only test (leave one rider out without leaving out the roads): it looks good too easily, because the test rider's day 2 roads are already known from the other riders.
 
 **Open questions for the group:**
 
