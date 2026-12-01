@@ -224,3 +224,9 @@ data/*
 !data/raw/
 data/raw/*
 !data/raw/.gitkeep
+
+# Local results and maps, not needed in Git
+maps/
+mlflow.db
+mlruns/
+mlartifacts/
