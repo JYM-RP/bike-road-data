@@ -33,7 +33,7 @@
 \begingroup%
 \makeatletter%
 \begin{pgfpicture}%
-\pgfpathrectangle{\pgfpointorigin}{\pgfqpoint{6.665472in}{3.496879in}}%
+\pgfpathrectangle{\pgfpointorigin}{\pgfqpoint{5.873611in}{3.363366in}}%
 \pgfusepath{use as bounding box, clip}%
 \begin{pgfscope}%
 \pgfsetbuttcap%
@@ -45,9 +45,9 @@
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
 \pgfpathmoveto{\pgfqpoint{0.000000in}{0.000000in}}%
-\pgfpathlineto{\pgfqpoint{6.665472in}{0.000000in}}%
-\pgfpathlineto{\pgfqpoint{6.665472in}{3.496879in}}%
-\pgfpathlineto{\pgfqpoint{0.000000in}{3.496879in}}%
+\pgfpathlineto{\pgfqpoint{5.873611in}{0.000000in}}%
+\pgfpathlineto{\pgfqpoint{5.873611in}{3.363366in}}%
+\pgfpathlineto{\pgfqpoint{0.000000in}{3.363366in}}%
 \pgfpathlineto{\pgfqpoint{0.000000in}{0.000000in}}%
 \pgfpathclose%
 \pgfusepath{fill}%
@@ -62,16 +62,16 @@
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetstrokeopacity{0.000000}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{2.102222in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{5.773611in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{5.773611in}{3.197470in}}%
-\pgfpathlineto{\pgfqpoint{2.102222in}{3.197470in}}%
-\pgfpathlineto{\pgfqpoint{2.102222in}{0.531912in}}%
+\pgfpathmoveto{\pgfqpoint{2.102222in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{5.773611in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{5.773611in}{3.263366in}}%
+\pgfpathlineto{\pgfqpoint{2.102222in}{3.263366in}}%
+\pgfpathlineto{\pgfqpoint{2.102222in}{0.975253in}}%
 \pgfpathclose%
 \pgfusepath{fill}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -79,8 +79,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{2.271931in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{2.271931in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{2.271931in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{2.271931in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -98,7 +98,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{2.271931in}{0.531912in}%
+\pgfsys@transformshift{2.271931in}{0.975253in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -106,10 +106,10 @@
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=2.271931in,y=0.434689in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.4}}%
+\pgftext[x=2.271931in,y=0.878031in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.4}}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -117,8 +117,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{3.019402in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{3.019402in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{3.019402in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{3.019402in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -136,7 +136,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{3.019402in}{0.531912in}%
+\pgfsys@transformshift{3.019402in}{0.975253in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -144,10 +144,10 @@
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=3.019402in,y=0.434689in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.3}}%
+\pgftext[x=3.019402in,y=0.878031in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.3}}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -155,8 +155,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{3.766873in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{3.766873in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{3.766873in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{3.766873in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -174,7 +174,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{3.766873in}{0.531912in}%
+\pgfsys@transformshift{3.766873in}{0.975253in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -182,10 +182,10 @@
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=3.766873in,y=0.434689in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.2}}%
+\pgftext[x=3.766873in,y=0.878031in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.2}}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -193,8 +193,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{4.514344in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{4.514344in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{4.514344in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{4.514344in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -212,7 +212,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{4.514344in}{0.531912in}%
+\pgfsys@transformshift{4.514344in}{0.975253in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -220,10 +220,10 @@
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=4.514344in,y=0.434689in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.1}}%
+\pgftext[x=4.514344in,y=0.878031in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}\ensuremath{-}0.1}}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -231,8 +231,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{5.261815in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{5.261815in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{5.261815in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{5.261815in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -250,7 +250,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{5.261815in}{0.531912in}%
+\pgfsys@transformshift{5.261815in}{0.975253in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -258,40 +258,40 @@
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=5.261815in,y=0.434689in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}0.0}}%
+\pgftext[x=5.261815in,y=0.878031in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}0.0}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=3.937917in,y=0.240245in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Difference in balanced accuracy (A \ensuremath{-} B), 95% interval}}%
+\pgftext[x=3.937917in,y=0.683586in,,top]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Difference in balanced accuracy (A \ensuremath{-} B), 95% interval}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.341250in, y=3.023547in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Gyroscope  vs  Accelerometer}}%
+\pgftext[x=0.341250in, y=3.106599in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Gyroscope  vs  Accelerometer}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.100000in, y=2.215802in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Magnetometer  vs  Accelerometer}}%
+\pgftext[x=0.100000in, y=2.413231in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Magnetometer  vs  Accelerometer}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.177222in, y=1.408057in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Acc. + gyro.  vs  Accelerometer}}%
+\pgftext[x=0.177222in, y=1.719864in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Acc. + gyro.  vs  Accelerometer}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \definecolor{textcolor}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=0.205833in, y=0.600312in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}All 5 sensors  vs  Accelerometer}}%
+\pgftext[x=0.205833in, y=1.026496in, left, base]{\color{textcolor}{\rmfamily\fontsize{10.000000}{12.000000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}All 5 sensors  vs  Accelerometer}}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -299,12 +299,12 @@
 \definecolor{currentstroke}{rgb}{0.164706,0.470588,0.839216}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{5.202422in}{3.076309in}}%
-\pgfpathlineto{\pgfqpoint{5.582481in}{3.076309in}}%
+\pgfpathmoveto{\pgfqpoint{5.202422in}{3.159361in}}%
+\pgfpathlineto{\pgfqpoint{5.582481in}{3.159361in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -312,12 +312,12 @@
 \definecolor{currentstroke}{rgb}{0.164706,0.470588,0.839216}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{2.269104in}{2.268564in}}%
-\pgfpathlineto{\pgfqpoint{4.479623in}{2.268564in}}%
+\pgfpathmoveto{\pgfqpoint{2.269104in}{2.465993in}}%
+\pgfpathlineto{\pgfqpoint{4.479623in}{2.465993in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -325,12 +325,12 @@
 \definecolor{currentstroke}{rgb}{0.164706,0.470588,0.839216}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{4.991277in}{1.460818in}}%
-\pgfpathlineto{\pgfqpoint{5.515648in}{1.460818in}}%
+\pgfpathmoveto{\pgfqpoint{4.991277in}{1.772625in}}%
+\pgfpathlineto{\pgfqpoint{5.515648in}{1.772625in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -338,12 +338,12 @@
 \definecolor{currentstroke}{rgb}{0.164706,0.470588,0.839216}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{5.065329in}{0.653073in}}%
-\pgfpathlineto{\pgfqpoint{5.606730in}{0.653073in}}%
+\pgfpathmoveto{\pgfqpoint{5.065329in}{1.079258in}}%
+\pgfpathlineto{\pgfqpoint{5.606730in}{1.079258in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetrectcap%
 \pgfsetroundjoin%
@@ -351,8 +351,8 @@
 \definecolor{currentstroke}{rgb}{0.321569,0.317647,0.305882}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{5.261815in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{5.261815in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{5.261815in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{5.261815in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -362,8 +362,8 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{2.102222in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{2.102222in}{3.197470in}}%
+\pgfpathmoveto{\pgfqpoint{2.102222in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{2.102222in}{3.263366in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
@@ -373,12 +373,12 @@
 \definecolor{currentstroke}{rgb}{0.894118,0.890196,0.874510}%
 \pgfsetstrokecolor{currentstroke}%
 \pgfsetdash{}{0pt}%
-\pgfpathmoveto{\pgfqpoint{2.102222in}{0.531912in}}%
-\pgfpathlineto{\pgfqpoint{5.773611in}{0.531912in}}%
+\pgfpathmoveto{\pgfqpoint{2.102222in}{0.975253in}}%
+\pgfpathlineto{\pgfqpoint{5.773611in}{0.975253in}}%
 \pgfusepath{stroke}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -403,12 +403,12 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{3.351917in}{2.268564in}%
+\pgfsys@transformshift{3.351917in}{2.465993in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfpathrectangle{\pgfqpoint{2.102222in}{0.531912in}}{\pgfqpoint{3.671389in}{2.665559in}}%
+\pgfpathrectangle{\pgfqpoint{2.102222in}{0.975253in}}{\pgfqpoint{3.671389in}{2.288113in}}%
 \pgfusepath{clip}%
 \pgfsetbuttcap%
 \pgfsetroundjoin%
@@ -433,23 +433,17 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{5.406437in}{3.076309in}%
+\pgfsys@transformshift{5.406437in}{3.159361in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfsys@transformshift{5.274775in}{1.460818in}%
+\pgfsys@transformshift{5.274775in}{1.772625in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \begin{pgfscope}%
-\pgfsys@transformshift{5.349049in}{0.653073in}%
+\pgfsys@transformshift{5.349049in}{1.079258in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
-\end{pgfscope}%
-\begin{pgfscope}%
-\definecolor{textcolor}{rgb}{0.043137,0.043137,0.043137}%
-\pgfsetstrokecolor{textcolor}%
-\pgfsetfillcolor{textcolor}%
-\pgftext[x=2.102222in,y=3.280804in,left,base]{\color{textcolor}{\rmfamily\fontsize{11.000000}{13.200000}\bfseries\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}Flat vs rough asphalt: each sensor set vs the accelerometer}}%
 \end{pgfscope}%
 \begin{pgfscope}%
 \pgfsetbuttcap%
@@ -475,7 +469,7 @@
 \pgfusepath{stroke,fill}%
 }%
 \begin{pgfscope}%
-\pgfsys@transformshift{2.313333in}{3.051941in}%
+\pgfsys@transformshift{3.216250in}{0.210026in}%
 \pgfsys@useobject{currentmarker}{}%
 \end{pgfscope}%
 \end{pgfscope}%
@@ -483,7 +477,7 @@
 \definecolor{textcolor}{rgb}{0.043137,0.043137,0.043137}%
 \pgfsetstrokecolor{textcolor}%
 \pgfsetfillcolor{textcolor}%
-\pgftext[x=2.513333in,y=3.013052in,left,base]{\color{textcolor}{\rmfamily\fontsize{8.000000}{9.600000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}hollow: interval includes 0}}%
+\pgftext[x=3.416250in,y=0.171137in,left,base]{\color{textcolor}{\rmfamily\fontsize{8.000000}{9.600000}\selectfont\catcode`\^=\active\def^{\ifmmode\sp\else\^{}\fi}\catcode`\%=\active\def%{\%}hollow: interval includes 0}}%
 \end{pgfscope}%
 \end{pgfpicture}%
 \makeatother%

@@ -78,11 +78,14 @@ def bars_by_version(df, title, xlabel="Balanced accuracy (every stretch counts e
     return fig
 
 
-def forest(comp, title, xlabel="Difference in balanced accuracy (A − B), 95% interval"):
+def forest(comp, title=None, xlabel="Difference in balanced accuracy (A − B), 95% interval",
+           legend_below=False):
     """
     Paired bootstrap results as a forest plot.
     comp: DataFrame with columns a, b, version, diff, ci_low, ci_high, significant.
     Filled point = interval excludes 0 (significant); hollow = it doesn't.
+    title=None: no title (the report caption says it instead).
+    legend_below=True: legend under the plot, so it can't cover an interval.
     """
     pairs = list(dict.fromkeys(zip(comp["a"], comp["b"])))
     versions = list(dict.fromkeys(comp["version"]))
@@ -103,11 +106,14 @@ def forest(comp, title, xlabel="Difference in balanced accuracy (A − B), 95% i
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel(xlabel)
-    ax.set_title(title)
+    if title:
+        ax.set_title(title)
     shown = versions if len(versions) > 1 else []   # one version: no need to name it
     handles = [plt.Line2D([], [], marker="o", ls="", color=VERSION_COLOURS.get(v, INK_2)) for v in shown]
     handles.append(plt.Line2D([], [], marker="o", ls="", mfc=SURFACE, mec=INK_2, mew=1.5))
-    ax.legend(handles, shown + ["hollow: interval includes 0"], loc="best", fontsize=8)
+    place = ({"loc": "upper center", "bbox_to_anchor": (0.5, -0.65 / (0.6 * len(pairs))), "ncol": len(handles)}
+             if legend_below else {"loc": "best"})
+    ax.legend(handles, shown + ["hollow: interval includes 0"], fontsize=8, **place)
     fig.tight_layout()
     return fig
 
@@ -123,8 +129,10 @@ def steps_line(steps, title, ylabel="Balanced accuracy\n(every stretch counts eq
     ax.set_ylim(0, 1)
     if chance is not None:
         ax.axhline(chance, color=INK_2, lw=1, ls="--")
-        ax.text(0.98, chance, "chance ", color=INK_2, fontsize=8, va="bottom", ha="right",
-                transform=ax.get_yaxis_transform())
+        # 3.6 points (0.05 in) above the line, so the label doesn't touch it
+        ax.annotate("chance ", (0.98, chance), xycoords=ax.get_yaxis_transform(),
+                    xytext=(0, 3.6), textcoords="offset points",
+                    color=INK_2, fontsize=8, va="bottom", ha="right")
     for j, (v, st) in enumerate(steps.items()):
         x = np.arange(1, len(st) + 1)
         sc = [s for _, s in st]
