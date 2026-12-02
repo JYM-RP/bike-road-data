@@ -4,7 +4,7 @@ Nov 24, 2026 · @Johan · updated Nov 27 with the z-score comparison
 
 ## What we learned in one minute
 
-We tried to cancel out each rider's setup (phone, mount, bike) by dividing their vibration features by their own "smooth riding" level, estimated without labels (P10 scaling). We compared it with no normalisation (raw) and with our standard normalisation, the per-rider z-score (minus the rider's mean, divided by their standard deviation). P10 scaling **doesn't beat the z-score**, and **neither helps when both the rider and the road are new**, which is the realistic crowdsourcing case.
+We tried to cancel out each rider's setup (phone, mount, bike) by dividing their vibration features by their own "smooth riding" level, estimated without labels (P10 scaling). We compared it with no normalisation (raw) and with the common per-rider standardisation (z-score: minus the rider's mean, divided by their standard deviation). Both are label-free. The z-score is generic and makes no assumption about how a setup changes the signal; P10 scaling is physically motivated and assumes one gain factor *k* per setup. P10 scaling **doesn't beat the z-score**, and **neither helps when both the rider and the road are new**, which is the realistic crowdsourcing case.
 
 - **The normal pilot 2 test doesn't suffer.** Balanced accuracy 0.65 (raw) → 0.70 (z-score) / 0.68 (P10 scaling) when grouped by stretch.
 - **A new rider on new roads doesn't improve with either.** 0.64 → 0.64 / 0.64. Asphalt gets better, but gravel gets worse by about as much, most of all with the z-score (gravel 0.47 → 0.33).
@@ -22,7 +22,7 @@ If a setup amplifies everything by a factor *k*, its smooth riding is amplified 
 
 **Which features are scaled:** 15 of the 17 vibration features. These are everything with a unit (std, RMS, peak to peak, max, P90, per-axis spread, the four band energies, gyro std and max). For the band energies, which are powers, dividing by their own P10 still cancels the factor (*k*² over *k*²). Only skewness and kurtosis are left unchanged, because they have no unit. The vibration features have no ratios, shares or counts.
 
-**The comparison: our standard z-score.** `rider_norm.normalise_features` (as in notebooks 10 and 11): every feature, including skewness and kurtosis, minus the rider's mean and divided by the rider's standard deviation, over all of that rider's windows. It uses no labels either. Both methods compute one set of numbers per rider over all their rides, not per ride.
+**The comparison: the common per-rider standardisation (z-score).** `rider_norm.normalise_features`: every feature, including skewness and kurtosis, minus the rider's mean and divided by the rider's standard deviation, over all of that rider's windows. It uses no labels either. It is a generic method that makes no assumption about how a setup changes the signal, so it is the natural side-by-side comparison for P10 scaling. Both methods compute one set of numbers per rider over all their rides, not per ride.
 
 ## Does the baseline land on flat asphalt?
 
@@ -168,7 +168,7 @@ One factor per rider can make flat asphalt agree, but not rough asphalt and cobb
 
 **Open questions for the group:**
 
-- [ ] Do we keep the z-score as our standard? P10 scaling doesn't beat it, but it is easier to explain physically (one factor per setup) and loses less gravel on new roads.
+- [ ] Which of the two label-free methods do we carry forward, or do we wait until per-band equalisation is tested? The z-score scores as well or better, but P10 scaling is easier to explain physically (one factor per setup) and loses less gravel on new roads.
 - [ ] Should we pick the baseline quantile now (P10 vs median), or wait until per-band equalisation is tested?
 - [ ] How much unlabelled riding would a new app user need before their baseline is stable? Notebook 11 says the first 2–10 minutes aren't enough.
 

@@ -6,10 +6,13 @@ shakes about twice as much as the other two phones, and its gyroscope x
 wobbles ~17x more. A model can then partly learn "this phone" instead of
 "this surface".
 
-The fix here: rescale each rider's data to the same overall level, using
-only that rider's own windows and NO labels. So it's like the app saying
-"your phone shakes about this much in general" after a few rides, which
-would also work when crowdsourcing.
+This module holds the common per-rider standardisation (z-score): rescale
+each rider's data to the same overall level, using only that rider's own
+windows and NO labels. It is a generic method that makes no assumption about
+how a setup changes the signal. Notebook 12 compares it side by side with
+P10 scaling (normalise.py), which assumes one gain factor per setup. Like
+the app saying "your phone shakes about this much in general" after a few
+rides, it would also work when crowdsourcing.
 
     import rider_norm as rn
     win_n = rn.normalise_features(win, vibration)        # for the forest / MLP
@@ -29,7 +32,8 @@ RIDER_COL = "userId"   # in pilot 2, one userId = one rider + phone + bike + mou
 def normalise_features(win, features, by=RIDER_COL):
     """
     A copy of `win` where every feature is rescaled per rider: subtract that
-    rider's average, divide by that rider's spread (a z-score per rider).
+    rider's average, divide by that rider's spread (a z-score per rider, the
+    common per-rider standardisation).
     A value of +1 then means "one spread above what this rider usually has",
     whatever phone or mount they use.
     """
