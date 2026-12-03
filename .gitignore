@@ -225,6 +225,8 @@ data/*
 data/raw/*
 !data/raw/.gitkeep
 
-
-#added by maria:
+# Local results and maps, not needed in Git
 maps/
+mlflow.db
+mlruns/
+mlartifacts/
