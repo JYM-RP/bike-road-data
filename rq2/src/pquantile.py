@@ -1,5 +1,5 @@
 """
-Rider normalisation: per-rider scaling with a label-free "smooth riding"-baseline.
+Rider normalisation: P-quantile scaling, per rider, with a label-free "smooth riding"-baseline.
 
 Makes the vibration features independent of the rider's setup (phone, mount, bike).
 
@@ -13,9 +13,9 @@ calm, smooth riding is amplified by k too. So we estimate each rider's
 their own windows, and divide their amplitude features by it. The factor k
 cancels.
 
-    import normalise as nz
-    amp = nz.amplitude_features(vibration)
-    win_p10, baselines = nz.normalise_per_rider(win, amp)
+    import pquantile as pq
+    amp = pq.amplitude_features(vibration)
+    win_p10, baselines = pq.normalise_per_rider(win, amp)
 
 Notes:
 - Only amplitude-type features are divided (AMPLITUDE_FEATURES). Shape
@@ -28,9 +28,7 @@ Notes:
   rider. That is realistic: a new app user's baseline would come from their
   own unlabelled rides.
 
-Compare rider_norm.py (notebook 11): its "reference" method is similar, but
-uses P20, no speed filter, and decides scale-free by name markers. This module
-keeps the explicit feature list from notebook 12.
+RQ2 compares this with the generic per-rider z-score in zscore.py.
 """
 
 import pandas as pd
@@ -55,7 +53,7 @@ def is_amplitude(col):
         return True
     if col in SCALE_FREE_FEATURES:
         return False
-    raise ValueError(f"{col!r} is not classified as amplitude or scale-free; add it in normalise.py")
+    raise ValueError(f"{col!r} is not classified as amplitude or scale-free; add it in pquantile.py")
 
 
 def amplitude_features(features):
