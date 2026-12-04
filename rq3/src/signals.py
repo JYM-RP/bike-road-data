@@ -20,7 +20,7 @@ Two signals per window:
 
 import numpy as np
 
-import sensor_study as ss
+import features as ft
 import windows as w
 
 RATE_HZ = 100
@@ -49,7 +49,7 @@ def window_signals(win, labels):
     vert = np.full((len(win), N_STEPS), np.nan)
     pos = {idx: i for i, idx in enumerate(win.index)}
     for upload, part in win.groupby("uploadId", sort=False, observed=True):
-        acc = ss.load_streams(zips[upload], ["acc"])["acc"]
+        acc = ft.load_streams(zips[upload], ["acc"])["acc"]
         for idx, t0 in zip(part.index, part["t_start"]):
             mag[pos[idx]], vert[pos[idx]] = _one_window(acc, t0)
     return {"mag": mag, "vert": vert}
