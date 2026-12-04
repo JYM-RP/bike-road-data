@@ -44,10 +44,12 @@ The MLP always rescales its features inside the model, because neural networks n
 
 ## What we compare with
 
-We do not train the random forest again. We compare with:
+We compare with the random forest:
 
 - **Raw:** the RQ1 results (Tables 4.7 and 4.9)
-- **Z-score:** the RQ2 results, once RQ2 uses the same data as RQ1
+- **Z-score:** the RQ2 results
+
+The report cites these numbers from RQ1 and RQ2. The notebook still runs the random forest (raw and Z-score), but only as a check and a reference. It gives the same numbers as RQ1 and RQ2. The bootstrap needs the result for every stretch on exactly the same folds and repeats as the MLP and GRU, and RQ1 and RQ2 only save rounded tables. (RQ2 also repeats the new-rider test 5 times, while RQ1 and RQ3 do it 3 times.)
 
 ## What the comparisons show
 
