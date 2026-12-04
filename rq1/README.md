@@ -8,7 +8,8 @@ The code and results for RQ1. We compare five phone sensors for **surface type**
 src/sync.py             download the recordings
 src/surface_data.py     load the DC2 rides and their labels
 src/windows.py          cut the rides into 2 s windows
-rq1/src/sensor_study.py features, cross-validation, scores and bootstrap intervals
+src/features.py         the features of each sensor in each window
+rq1/src/sensor_study.py cross-validation, scores and bootstrap intervals
 src/model.py            random forest and cross-validation settings
 rq1/src/tracking.py     save the results
 rq1/src/report_plots.py make the figures
