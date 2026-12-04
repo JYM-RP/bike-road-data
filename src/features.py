@@ -37,7 +37,16 @@ SENSORS = {
     "baro": "Barometer",
     "gps": "Location",
 }
-XYZ_SENSORS = {"acc", "gyro", "mag"}
+
+# Other signals, only for robustness checks. Not physical sensors, so not in
+# SENSORS: RQ1 compares SENSORS only, and add_sensor_features() leaves these
+# out unless they are asked for by name.
+#   acc_fused  Accelerometer: gravity removed by the phone, which combines the
+#              accelerometer and gyroscope to do it (so it mixes two sensors)
+OTHER_SIGNALS = {
+    "acc_fused": "Accelerometer",
+}
+XYZ_SENSORS = {"acc", "gyro", "mag", "acc_fused"}
 
 # The slow sensors (barometer, GPS) only give ~2 samples in a 2 s window,
 # so their features use a wider stretch of time around the window's middle.
@@ -181,7 +190,7 @@ def load_streams(zip_path, sensors):
     """
     out = {}
     for s in sensors:
-        df = sd.read_sensor(zip_path, SENSORS[s])
+        df = sd.read_sensor(zip_path, {**SENSORS, **OTHER_SIGNALS}[s])
         if df is None or df.empty:
             continue
         out[s] = df.rename(columns={"seconds_elapsed": "t"}).sort_values("t").reset_index(drop=True)

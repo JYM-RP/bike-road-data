@@ -18,9 +18,11 @@ cancels.
     win_p10, baselines = pq.normalise_per_rider(win, amp)
 
 Notes:
-- Only amplitude-type features are divided (AMPLITUDE_FEATURES). Shape
-  features without a unit (skewness, kurtosis) don't change when the signal is
-  multiplied by a factor, so they are left alone (SCALE_FREE_FEATURES).
+- Only amplitude-type features are divided (AMPLITUDE_FEATURES): std, ptp,
+  iqr, jerk, the band energies and the per-axis std. Shape features without a
+  unit (skewness, kurtosis, band shares, centroid, peak frequency) don't change
+  when the signal is multiplied by a factor, so they are left alone
+  (SCALE_FREE_FEATURES).
 - For a power or a variance (amplitude squared, like the band energies),
   dividing by its own P10 is still right: the factor becomes k**2 on both
   sides and cancels too.
@@ -35,24 +37,31 @@ import pandas as pd
 
 RIDER_COL = "userId"   # in pilot 2, one userId = one rider + phone + mount + bike
 
-# The features of windows.window_features(), sorted into two groups.
-# Amplitude: has the unit of the signal (m/s^2, rad/s) or its square (band
-# energies), so it grows by k (or k**2) when the setup amplifies by k.
-AMPLITUDE_FEATURES = {
-    "acc_mean", "acc_std", "acc_rms", "acc_ptp", "acc_max", "acc_p90",
-    "acc_std_x", "acc_std_y", "acc_std_z", "gyro_std", "gyro_max",
-}
-AMPLITUDE_PREFIXES = ("acc_band_",)   # acc_band_<lo>_<hi>hz, one per windows.FREQ_BANDS
+# The features of features.py (19 per fast sensor), sorted into two groups.
+# Column names are "<sensor>__mag_<feature>" (computed on the magnitude) or
+# "<sensor>__<axis>_std" (per axis), e.g. "acc__mag_std", "acc__x_std".
+# Amplitude: has the unit of the signal (m/s^2) or its square (band energies),
+# so it grows by k (or k**2) when the setup amplifies by k. Jerk (change per
+# second) grows by k too.
+AMPLITUDE_FEATURES = {"std", "ptp", "iqr", "jerk"}
+AMPLITUDE_PREFIXES = ("band_",)       # band_<lo>_<hi>hz, one per features.FREQ_BANDS
+AXIS_FEATURES = {"x_std", "y_std", "z_std"}
 # Scale-free: no unit, unchanged when the signal is multiplied by a factor.
-SCALE_FREE_FEATURES = {"acc_skew", "acc_kurt"}
+SCALE_FREE_FEATURES = {"skew", "kurt", "centroid", "peak_hz"}
+SCALE_FREE_PREFIXES = ("share_",)     # share_<lo>_<hi>hz: a band's share of the total
 
 
 def is_amplitude(col):
     """True for an amplitude-type feature, False for a scale-free one. Error for anything unknown."""
-    if col in AMPLITUDE_FEATURES or col.startswith(AMPLITUDE_PREFIXES):
+    name = col.split("__", 1)[-1]          # "mag_std", "x_std", "mag_band_0.5_5hz", ...
+    if name in AXIS_FEATURES:
         return True
-    if col in SCALE_FREE_FEATURES:
-        return False
+    if name.startswith("mag_"):
+        f = name[len("mag_"):]
+        if f in AMPLITUDE_FEATURES or f.startswith(AMPLITUDE_PREFIXES):
+            return True
+        if f in SCALE_FREE_FEATURES or f.startswith(SCALE_FREE_PREFIXES):
+            return False
     raise ValueError(f"{col!r} is not classified as amplitude or scale-free; add it in pquantile.py")
 
 

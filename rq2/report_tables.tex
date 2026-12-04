@@ -4,15 +4,15 @@
 % Source: rq2/tables/p10_vs_flat_median.csv
 \begin{table}[htbp]
   \centering
-  \caption{Each rider's P10 of \texttt{acc\_std} (windows at 5 km/h or faster, no labels) compared with their median on flat asphalt (A1, A3, A5, A7, uses labels). The ratio should be the same for every rider.}
+  \caption{Each rider's P10 of the accelerometer magnitude's standard deviation (\texttt{std}) (windows at 5 km/h or faster, no labels) compared with their median on flat asphalt (A1, A3, A5, A7, uses labels). The ratio should be the same for every rider.}
   \label{tab:rq2-p10-flat}
   \begin{tabular}{lrrr}
     \toprule
     Rider & P10 (m/s$^2$) & Flat median (m/s$^2$) & P10 / flat median \\
     \midrule
-    R1 & 0.715 & 0.879 & 0.81 \\
-    R2 & 1.941 & 2.411 & 0.81 \\
-    R3 & 1.538 & 1.677 & 0.92 \\
+    R1 & 0.919 & 1.116 & 0.82 \\
+    R2 & 2.365 & 2.802 & 0.84 \\
+    R3 & 1.781 & 1.903 & 0.94 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -20,27 +20,23 @@
 % Source: rq2/tables/p10_vs_flat_median_all_features.csv
 \begin{table}[htbp]
   \centering
-  \caption{P10 divided by the median on flat asphalt for every amplitude feature. Max\,/\,min is the largest ratio divided by the smallest; 1.00 would mean P10 lands on the same surface for every rider.}
+  \caption{P10 divided by the median on flat asphalt for each of the 11 amplitude features. Max\,/\,min is the largest ratio divided by the smallest; 1.00 would mean P10 lands on the same surface for every rider.}
   \label{tab:rq2-p10-flat-features}
   \begin{tabular}{lrrrr}
     \toprule
     Feature & R1 & R2 & R3 & Max\,/\,min \\
     \midrule
-    \texttt{acc\_mean} & 0.88 & 0.85 & 0.94 & 1.10 \\
-    \texttt{acc\_std} & 0.81 & 0.81 & 0.92 & 1.14 \\
-    \texttt{acc\_rms} & 0.87 & 0.84 & 0.90 & 1.07 \\
-    \texttt{acc\_ptp} & 0.78 & 0.81 & 0.91 & 1.16 \\
-    \texttt{acc\_max} & 0.77 & 0.81 & 0.93 & 1.20 \\
-    \texttt{acc\_p90} & 0.88 & 0.82 & 0.91 & 1.12 \\
-    \texttt{acc\_std\_x} & 0.88 & 0.90 & 0.98 & 1.11 \\
-    \texttt{acc\_std\_y} & 0.88 & 0.86 & 0.93 & 1.08 \\
-    \texttt{acc\_std\_z} & 0.82 & 0.80 & 0.94 & 1.18 \\
-    0.5--5 Hz band & 0.51 & 0.48 & 0.75 & 1.56 \\
-    5--10 Hz band & 0.67 & 0.67 & 0.80 & 1.20 \\
-    10--20 Hz band & 0.66 & 0.65 & 0.88 & 1.34 \\
-    20--50 Hz band & 0.73 & 0.58 & 0.87 & 1.51 \\
-    \texttt{gyro\_std} & 0.78 & 0.81 & 0.84 & 1.08 \\
-    \texttt{gyro\_max} & 0.78 & 0.79 & 0.87 & 1.10 \\
+    \texttt{std} & 0.82 & 0.84 & 0.94 & 1.14 \\
+    \texttt{ptp} & 0.81 & 0.83 & 0.94 & 1.16 \\
+    \texttt{iqr} & 0.87 & 0.86 & 0.95 & 1.10 \\
+    \texttt{jerk} & 0.86 & 0.81 & 0.95 & 1.17 \\
+    band energy 0.5--5 Hz & 0.50 & 0.47 & 0.70 & 1.51 \\
+    band energy 5--10 Hz & 0.52 & 0.71 & 0.77 & 1.47 \\
+    band energy 10--20 Hz & 0.62 & 0.64 & 0.84 & 1.36 \\
+    band energy 20--50 Hz & 0.80 & 0.69 & 0.76 & 1.16 \\
+    \texttt{x std} & 0.85 & 0.89 & 0.97 & 1.15 \\
+    \texttt{y std} & 0.88 & 0.87 & 0.94 & 1.08 \\
+    \texttt{z std} & 0.82 & 0.80 & 0.94 & 1.18 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -48,20 +44,20 @@
 % Source: rq2/tables/dc2b_ratios.csv
 \begin{table}[htbp]
   \centering
-  \caption{Median \texttt{acc\_std} of R1 and R2 relative to R3 on the four DC2B stretches, averaged over the speed classes. 1.00 means the same vibration as R3. Expected values take A7 as the common reference.}
+  \caption{Median \texttt{std} of the accelerometer magnitude for R1 and R2 relative to R3 on the four DC2B stretches, averaged over the speed classes. 1.00 means the same vibration as R3. Expected values take A7 as the common reference.}
   \label{tab:rq2-dc2b-ratios}
   \begin{tabular}{llrrrr}
     \toprule
     Method & Rider & A7 & A8 & C4 & G5 \\
     \midrule
-    Raw & R1 & 0.55 & 0.74 & 0.80 & 0.60 \\
-     & R2 & 1.36 & 1.42 & 1.70 & 1.60 \\
+    Raw & R1 & 0.59 & 0.75 & 0.78 & 0.64 \\
+     & R2 & 1.40 & 1.38 & 1.48 & 1.46 \\
     \midrule
-    P-quantile (P10) & R1 & 1.19 & 1.60 & 1.71 & 1.29 \\
-     & R2 & 1.08 & 1.12 & 1.35 & 1.27 \\
+    P-quantile (P10) & R1 & 1.15 & 1.45 & 1.51 & 1.24 \\
+     & R2 & 1.06 & 1.04 & 1.12 & 1.10 \\
     \midrule
-    Expected & R1 & 1.00 & 1.35 & 1.45 & 1.09 \\
-     & R2 & 1.00 & 1.04 & 1.25 & 1.18 \\
+    Expected & R1 & 1.00 & 1.26 & 1.32 & 1.08 \\
+     & R2 & 1.00 & 0.98 & 1.06 & 1.04 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -69,56 +65,44 @@
 % Source: rq2/tables/dc2b_ratios_all_features.csv
 \begin{table}[htbp]
   \centering
-  \caption{The DC2B ratio relative to R3 after P-quantile (P10) scaling, for every amplitude feature. Spread is the largest ratio over the four stretches divided by the smallest.}
+  \caption{The DC2B ratio relative to R3 after P-quantile (P10) scaling, for each of the 11 amplitude features. Spread is the largest ratio over the four stretches divided by the smallest.}
   \label{tab:rq2-dc2b-ratios-features}
   \begin{tabular}{llrrrrr}
     \toprule
     Feature & Rider & A7 & A8 & C4 & G5 & Spread \\
     \midrule
-    \texttt{acc\_mean} & R1 & 1.30 & 1.40 & 1.52 & 1.23 & 1.24 \\
-     & R2 & 1.18 & 1.19 & 1.22 & 1.16 & 1.05 \\
+    \texttt{std} & R1 & 1.15 & 1.45 & 1.51 & 1.24 & 1.32 \\
+     & R2 & 1.06 & 1.04 & 1.12 & 1.10 & 1.08 \\
     \midrule
-    \texttt{acc\_std} & R1 & 1.19 & 1.60 & 1.71 & 1.29 & 1.44 \\
-     & R2 & 1.08 & 1.12 & 1.35 & 1.27 & 1.25 \\
+    \texttt{ptp} & R1 & 1.13 & 1.46 & 1.56 & 1.29 & 1.38 \\
+     & R2 & 0.99 & 0.94 & 1.08 & 1.24 & 1.32 \\
     \midrule
-    \texttt{acc\_rms} & R1 & 1.27 & 1.43 & 1.55 & 1.25 & 1.24 \\
-     & R2 & 1.14 & 1.15 & 1.24 & 1.20 & 1.09 \\
+    \texttt{iqr} & R1 & 1.16 & 1.27 & 1.46 & 1.17 & 1.26 \\
+     & R2 & 1.03 & 0.95 & 1.13 & 0.93 & 1.22 \\
     \midrule
-    \texttt{acc\_ptp} & R1 & 1.02 & 1.41 & 1.55 & 1.23 & 1.53 \\
-     & R2 & 0.97 & 0.96 & 1.10 & 1.23 & 1.27 \\
+    \texttt{jerk} & R1 & 1.33 & 1.58 & 1.69 & 1.42 & 1.27 \\
+     & R2 & 1.07 & 1.02 & 1.05 & 1.10 & 1.08 \\
     \midrule
-    \texttt{acc\_max} & R1 & 1.03 & 1.43 & 1.57 & 1.26 & 1.53 \\
-     & R2 & 0.99 & 0.99 & 1.12 & 1.26 & 1.27 \\
+    band energy 0.5--5 Hz & R1 & 1.11 & 1.10 & 1.36 & 1.91 & 1.73 \\
+     & R2 & 1.62 & 2.91 & 4.54 & 4.11 & 2.80 \\
     \midrule
-    \texttt{acc\_p90} & R1 & 1.27 & 1.44 & 1.64 & 1.27 & 1.29 \\
-     & R2 & 1.14 & 1.20 & 1.36 & 1.27 & 1.20 \\
+    band energy 5--10 Hz & R1 & 1.45 & 1.43 & 0.70 & 1.01 & 2.07 \\
+     & R2 & 1.58 & 1.03 & 0.94 & 1.34 & 1.68 \\
     \midrule
-    \texttt{acc\_std\_x} & R1 & 1.19 & 1.31 & 1.49 & 1.10 & 1.36 \\
-     & R2 & 1.23 & 1.51 & 1.62 & 1.44 & 1.32 \\
+    band energy 10--20 Hz & R1 & 1.44 & 2.83 & 3.42 & 1.80 & 2.37 \\
+     & R2 & 0.92 & 0.67 & 0.46 & 0.84 & 2.01 \\
     \midrule
-    \texttt{acc\_std\_y} & R1 & 1.31 & 1.47 & 1.46 & 1.28 & 1.16 \\
-     & R2 & 1.22 & 1.23 & 1.34 & 1.18 & 1.13 \\
+    band energy 20--50 Hz & R1 & 1.95 & 2.23 & 2.58 & 2.33 & 1.32 \\
+     & R2 & 1.12 & 1.02 & 1.05 & 1.15 & 1.12 \\
     \midrule
-    \texttt{acc\_std\_z} & R1 & 1.24 & 1.58 & 1.81 & 1.33 & 1.45 \\
-     & R2 & 1.16 & 1.15 & 1.25 & 1.22 & 1.08 \\
+    \texttt{x std} & R1 & 1.20 & 1.31 & 1.49 & 1.12 & 1.34 \\
+     & R2 & 1.24 & 1.50 & 1.61 & 1.46 & 1.29 \\
     \midrule
-    0.5--5 Hz band & R1 & 1.24 & 2.83 & 3.85 & 1.72 & 3.10 \\
-     & R2 & 1.06 & 1.71 & 3.29 & 2.52 & 3.10 \\
+    \texttt{y std} & R1 & 1.31 & 1.46 & 1.45 & 1.27 & 1.15 \\
+     & R2 & 1.20 & 1.22 & 1.32 & 1.17 & 1.13 \\
     \midrule
-    5--10 Hz band & R1 & 1.86 & 3.00 & 3.72 & 1.87 & 2.00 \\
-     & R2 & 1.21 & 0.87 & 1.33 & 1.27 & 1.52 \\
-    \midrule
-    10--20 Hz band & R1 & 1.28 & 1.59 & 1.36 & 1.26 & 1.26 \\
-     & R2 & 1.09 & 0.72 & 0.94 & 0.85 & 1.52 \\
-    \midrule
-    20--50 Hz band & R1 & 1.83 & 2.87 & 3.35 & 1.99 & 1.83 \\
-     & R2 & 1.38 & 1.35 & 1.88 & 1.56 & 1.39 \\
-    \midrule
-    \texttt{gyro\_std} & R1 & 1.27 & 1.40 & 1.31 & 1.44 & 1.13 \\
-     & R2 & 1.50 & 2.29 & 3.30 & 2.08 & 2.20 \\
-    \midrule
-    \texttt{gyro\_max} & R1 & 1.35 & 1.45 & 1.31 & 1.38 & 1.11 \\
-     & R2 & 1.61 & 2.29 & 2.71 & 1.85 & 1.68 \\
+    \texttt{z std} & R1 & 1.25 & 1.58 & 1.81 & 1.32 & 1.45 \\
+     & R2 & 1.17 & 1.16 & 1.26 & 1.23 & 1.08 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -132,13 +116,13 @@
     \toprule
     Test & Method & Score & Asphalt & Gravel & Cobblestone \\
     \midrule
-    By stretch & Raw & 0.667 & 0.665 & 0.546 & 0.791 \\
-     & Z-score & 0.711 & 0.693 & 0.572 & 0.867 \\
-     & P-quantile (P10) & 0.701 & 0.686 & 0.569 & 0.847 \\
+    By stretch & Raw & 0.703 & 0.690 & 0.594 & 0.824 \\
+     & Z-score & 0.756 & 0.734 & 0.653 & 0.881 \\
+     & P-quantile (P10) & 0.740 & 0.732 & 0.620 & 0.868 \\
     \midrule
-    New rider & Raw & 0.637 & 0.627 & 0.462 & 0.822 \\
-     & Z-score & 0.616 & 0.709 & 0.286 & 0.854 \\
-     & P-quantile (P10) & 0.634 & 0.743 & 0.405 & 0.754 \\
+    New rider & Raw & 0.603 & 0.618 & 0.424 & 0.768 \\
+     & Z-score & 0.733 & 0.763 & 0.597 & 0.840 \\
+     & P-quantile (P10) & 0.711 & 0.752 & 0.529 & 0.852 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -154,35 +138,35 @@
     \cmidrule(lr){4-6}
     Test & Method & True label & Asphalt & Gravel & Cobblestone \\
     \midrule
-    By stretch & Raw & Flat asphalt & 0.85 & 0.15 & 0.01 \\
-     &  & Rough asphalt & 0.47 & 0.34 & 0.20 \\
-     &  & Gravel & 0.44 & 0.49 & 0.07 \\
-     &  & Cobblestone & 0.10 & 0.10 & 0.80 \\
+    By stretch & Raw & Flat asphalt & 0.85 & 0.14 & 0.00 \\
+     &  & Rough asphalt & 0.53 & 0.27 & 0.20 \\
+     &  & Gravel & 0.44 & 0.51 & 0.05 \\
+     &  & Cobblestone & 0.12 & 0.06 & 0.82 \\
     \midrule
-     & Z-score & Flat asphalt & 0.88 & 0.12 & 0.00 \\
-     &  & Rough asphalt & 0.50 & 0.31 & 0.19 \\
-     &  & Gravel & 0.39 & 0.55 & 0.06 \\
-     &  & Cobblestone & 0.08 & 0.07 & 0.85 \\
+     & Z-score & Flat asphalt & 0.90 & 0.10 & 0.00 \\
+     &  & Rough asphalt & 0.54 & 0.26 & 0.20 \\
+     &  & Gravel & 0.38 & 0.58 & 0.04 \\
+     &  & Cobblestone & 0.11 & 0.05 & 0.84 \\
     \midrule
-     & P-quantile (P10) & Flat asphalt & 0.87 & 0.13 & 0.00 \\
-     &  & Rough asphalt & 0.47 & 0.34 & 0.20 \\
-     &  & Gravel & 0.42 & 0.52 & 0.06 \\
-     &  & Cobblestone & 0.09 & 0.08 & 0.83 \\
+     & P-quantile (P10) & Flat asphalt & 0.90 & 0.10 & 0.00 \\
+     &  & Rough asphalt & 0.52 & 0.28 & 0.20 \\
+     &  & Gravel & 0.40 & 0.55 & 0.05 \\
+     &  & Cobblestone & 0.10 & 0.05 & 0.85 \\
     \midrule
-    New rider & Raw & Flat asphalt & 0.70 & 0.28 & 0.01 \\
-     &  & Rough asphalt & 0.56 & 0.18 & 0.26 \\
-     &  & Gravel & 0.46 & 0.47 & 0.07 \\
-     &  & Cobblestone & 0.14 & 0.02 & 0.84 \\
+    New rider & Raw & Flat asphalt & 0.59 & 0.40 & 0.01 \\
+     &  & Rough asphalt & 0.60 & 0.13 & 0.28 \\
+     &  & Gravel & 0.47 & 0.38 & 0.15 \\
+     &  & Cobblestone & 0.17 & 0.03 & 0.80 \\
     \midrule
-     & Z-score & Flat asphalt & 0.91 & 0.09 & 0.00 \\
-     &  & Rough asphalt & 0.61 & 0.19 & 0.20 \\
-     &  & Gravel & 0.61 & 0.33 & 0.05 \\
-     &  & Cobblestone & 0.10 & 0.06 & 0.84 \\
+     & Z-score & Flat asphalt & 0.90 & 0.10 & 0.00 \\
+     &  & Rough asphalt & 0.64 & 0.19 & 0.16 \\
+     &  & Gravel & 0.44 & 0.53 & 0.03 \\
+     &  & Cobblestone & 0.16 & 0.02 & 0.81 \\
     \midrule
      & P-quantile (P10) & Flat asphalt & 0.91 & 0.09 & 0.00 \\
-     &  & Rough asphalt & 0.65 & 0.20 & 0.15 \\
-     &  & Gravel & 0.55 & 0.39 & 0.06 \\
-     &  & Cobblestone & 0.14 & 0.12 & 0.74 \\
+     &  & Rough asphalt & 0.60 & 0.18 & 0.22 \\
+     &  & Gravel & 0.42 & 0.50 & 0.08 \\
+     &  & Cobblestone & 0.07 & 0.08 & 0.85 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -198,9 +182,9 @@
     \cmidrule(lr){2-4} \cmidrule(lr){5-7}
     Rider & Raw & Z-score & P-quantile & Raw & Z-score & P-quantile \\
     \midrule
-    R1 & 0.691 & 0.769 & 0.749 & 0.507 & 0.590 & 0.593 \\
-    R2 & 0.603 & 0.641 & 0.596 & 0.733 & 0.635 & 0.647 \\
-    R3 & 0.691 & 0.717 & 0.740 & 0.727 & 0.724 & 0.701 \\
+    R1 & 0.738 & 0.806 & 0.803 & 0.514 & 0.656 & 0.680 \\
+    R2 & 0.623 & 0.647 & 0.634 & 0.574 & 0.687 & 0.729 \\
+    R3 & 0.727 & 0.772 & 0.748 & 0.789 & 0.846 & 0.743 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -216,32 +200,52 @@
     \cmidrule(lr){3-5} \cmidrule(lr){6-8}
     Stretch & Rider & Raw & Z-score & P-quantile & Raw & Z-score & P-quantile \\
     \midrule
-    A1 & R1 & 0.89 & 0.82 & 0.85 & 1.00 & 0.74 & 0.82 \\
-    A2 & R1 & 0.70 & 0.64 & 0.56 & 0.89 & 0.42 & 0.62 \\
-    A3 & R2 & 0.97 & 0.98 & 0.96 & 0.57 & 1.00 & 0.92 \\
-    A4 & R2 & 0.07 & 0.19 & 0.08 & 0.34 & 0.35 & 0.49 \\
-    A5 & R3 & 0.65 & 0.87 & 0.87 & 0.65 & 1.00 & 0.98 \\
-    A6 & R3 & 0.65 & 0.67 & 0.73 & 0.35 & 0.51 & 0.48 \\
-    A7 & R1 & 0.86 & 0.81 & 0.83 & 0.98 & 0.80 & 0.90 \\
-     & R2 & 0.83 & 0.83 & 0.81 & 0.58 & 1.00 & 0.95 \\
-     & R3 & 0.66 & 0.91 & 0.86 & 0.58 & 0.88 & 0.88 \\
-    A8 & R1 & 0.84 & 0.69 & 0.74 & 0.98 & 0.66 & 0.83 \\
-     & R2 & 0.30 & 0.37 & 0.34 & 0.50 & 0.93 & 0.78 \\
-     & R3 & 0.65 & 0.75 & 0.73 & 0.39 & 0.69 & 0.64 \\
+    A1 & R1 & 0.97 & 0.93 & 0.94 & 1.00 & 0.82 & 0.97 \\
+    A2 & R1 & 0.74 & 0.67 & 0.66 & 0.93 & 0.63 & 0.75 \\
+    A3 & R2 & 0.93 & 0.95 & 0.96 & 0.16 & 0.97 & 0.90 \\
+    A4 & R2 & 0.11 & 0.18 & 0.12 & 0.18 & 0.35 & 0.15 \\
+    A5 & R3 & 0.59 & 0.89 & 0.91 & 0.59 & 0.98 & 0.94 \\
+    A6 & R3 & 0.66 & 0.73 & 0.76 & 0.62 & 0.73 & 0.58 \\
+    A7 & R1 & 0.89 & 0.88 & 0.88 & 1.00 & 0.81 & 0.94 \\
+     & R2 & 0.81 & 0.84 & 0.84 & 0.42 & 0.94 & 0.89 \\
+     & R3 & 0.72 & 0.86 & 0.87 & 0.77 & 0.85 & 0.87 \\
+    A8 & R1 & 0.93 & 0.76 & 0.82 & 0.99 & 0.66 & 0.91 \\
+     & R2 & 0.42 & 0.50 & 0.47 & 0.55 & 0.89 & 0.74 \\
+     & R3 & 0.71 & 0.72 & 0.70 & 0.64 & 0.75 & 0.68 \\
     \midrule
-    C1 & R1 & 0.65 & 0.82 & 0.86 & 0.45 & 0.62 & 0.74 \\
-    C2 & R2 & 0.69 & 0.80 & 0.72 & 0.98 & 0.96 & 0.77 \\
-    C3 & R3 & 1.00 & 1.00 & 0.99 & 1.00 & 0.99 & 0.73 \\
-    C4 & R1 & 0.73 & 0.86 & 0.88 & 0.63 & 0.78 & 0.87 \\
-     & R2 & 0.85 & 0.87 & 0.83 & 0.97 & 0.94 & 0.77 \\
-     & R3 & 0.87 & 0.83 & 0.75 & 0.95 & 0.80 & 0.57 \\
+    C1 & R1 & 0.76 & 0.84 & 0.90 & 0.42 & 0.64 & 0.89 \\
+    C2 & R2 & 0.72 & 0.87 & 0.75 & 0.98 & 0.94 & 0.97 \\
+    C3 & R3 & 0.99 & 1.00 & 0.99 & 0.85 & 0.99 & 0.73 \\
+    C4 & R1 & 0.72 & 0.87 & 0.90 & 0.55 & 0.81 & 0.96 \\
+     & R2 & 0.86 & 0.78 & 0.83 & 0.99 & 0.75 & 0.93 \\
+     & R3 & 0.90 & 0.84 & 0.80 & 0.87 & 0.86 & 0.60 \\
     \midrule
-    G1 & R1 & 0.74 & 0.77 & 0.68 & 0.02 & 0.33 & 0.13 \\
-    G2 & R2 & 0.35 & 0.43 & 0.36 & 0.56 & 0.13 & 0.32 \\
-    G4 & R3 & 0.69 & 0.50 & 0.71 & 0.75 & 0.24 & 0.67 \\
-    G5 & R1 & 0.39 & 0.69 & 0.58 & 0.02 & 0.49 & 0.23 \\
-     & R2 & 0.64 & 0.56 & 0.57 & 0.89 & 0.14 & 0.45 \\
-     & R3 & 0.29 & 0.37 & 0.40 & 0.68 & 0.79 & 0.76 \\
+    G1 & R1 & 0.63 & 0.86 & 0.78 & 0.12 & 0.57 & 0.26 \\
+    G2 & R2 & 0.33 & 0.40 & 0.37 & 0.25 & 0.41 & 0.50 \\
+    G4 & R3 & 0.88 & 0.84 & 0.77 & 0.91 & 0.78 & 0.83 \\
+    G5 & R1 & 0.55 & 0.65 & 0.60 & 0.03 & 0.45 & 0.19 \\
+     & R2 & 0.69 & 0.60 & 0.65 & 0.56 & 0.44 & 0.63 \\
+     & R3 & 0.25 & 0.35 & 0.30 & 0.80 & 0.78 & 0.76 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Source: rq2/tables/robustness_gravity_free.csv + scores.csv
+\begin{table}[htbp]
+  \centering
+  \caption{Robustness check: the score with the same 19 features computed from the uncalibrated accelerometer (used in all other RQ2 results) and from the phone's gravity-free signal, which combines the accelerometer and gyroscope.}
+  \label{tab:rq2-robustness}
+  \begin{tabular}{llrr}
+    \toprule
+    Test & Method & Uncalibrated & Gravity-free \\
+    \midrule
+    By stretch & Raw & 0.703 & 0.693 \\
+     & Z-score & 0.756 & 0.750 \\
+     & P-quantile (P10) & 0.740 & 0.710 \\
+    \midrule
+    New rider & Raw & 0.603 & 0.621 \\
+     & Z-score & 0.733 & 0.679 \\
+     & P-quantile (P10) & 0.711 & 0.635 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -255,13 +259,13 @@
     \toprule
     Method & Score & Asphalt & Gravel & Cobblestone \\
     \midrule
-    Raw & 0.637 & 0.627 & 0.462 & 0.822 \\
-    Z-score & 0.616 & 0.709 & 0.286 & 0.854 \\
-    P-quantile (P5) & 0.650 & 0.753 & 0.430 & 0.767 \\
-    P-quantile (P10) & 0.634 & 0.743 & 0.405 & 0.754 \\
-    P-quantile (P25) & 0.635 & 0.691 & 0.388 & 0.827 \\
-    P-quantile (median) & 0.666 & 0.698 & 0.443 & 0.857 \\
-    Labelled oracle & 0.655 & 0.752 & 0.420 & 0.792 \\
+    Raw & 0.603 & 0.618 & 0.424 & 0.768 \\
+    Z-score & 0.733 & 0.763 & 0.597 & 0.840 \\
+    P-quantile (P5) & 0.727 & 0.742 & 0.555 & 0.885 \\
+    P-quantile (P10) & 0.711 & 0.752 & 0.529 & 0.852 \\
+    P-quantile (P25) & 0.741 & 0.695 & 0.644 & 0.884 \\
+    P-quantile (median) & 0.758 & 0.716 & 0.669 & 0.888 \\
+    Labelled oracle & 0.724 & 0.748 & 0.545 & 0.879 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -269,29 +273,29 @@
 % Source: rq2/tables/sensitivity_dc2b_ratios.csv
 \begin{table}[htbp]
   \centering
-  \caption{DC2B ratio of \texttt{acc\_std} relative to R3 for each baseline. 1.00 means the same vibration as R3.}
+  \caption{DC2B ratio of \texttt{std} relative to R3 for each baseline. 1.00 means the same vibration as R3.}
   \label{tab:rq2-sensitivity-ratios}
   \begin{tabular}{llrrrr}
     \toprule
     Method & Rider & A7 & A8 & C4 & G5 \\
     \midrule
-    Raw & R1 & 0.55 & 0.74 & 0.80 & 0.60 \\
-     & R2 & 1.36 & 1.42 & 1.70 & 1.60 \\
+    Raw & R1 & 0.59 & 0.75 & 0.78 & 0.64 \\
+     & R2 & 1.40 & 1.38 & 1.48 & 1.46 \\
     \midrule
-    P-quantile (P5) & R1 & 1.15 & 1.55 & 1.66 & 1.26 \\
-     & R2 & 1.02 & 1.06 & 1.27 & 1.19 \\
+    P-quantile (P5) & R1 & 1.03 & 1.30 & 1.36 & 1.12 \\
+     & R2 & 0.90 & 0.88 & 0.95 & 0.94 \\
     \midrule
-    P-quantile (P10) & R1 & 1.19 & 1.60 & 1.71 & 1.29 \\
-     & R2 & 1.08 & 1.12 & 1.35 & 1.27 \\
+    P-quantile (P10) & R1 & 1.15 & 1.45 & 1.51 & 1.24 \\
+     & R2 & 1.06 & 1.04 & 1.12 & 1.10 \\
     \midrule
-    P-quantile (P25) & R1 & 1.10 & 1.48 & 1.59 & 1.20 \\
-     & R2 & 0.98 & 1.02 & 1.22 & 1.15 \\
+    P-quantile (P25) & R1 & 1.07 & 1.35 & 1.41 & 1.16 \\
+     & R2 & 1.08 & 1.06 & 1.14 & 1.12 \\
     \midrule
-    P-quantile (median) & R1 & 0.89 & 1.20 & 1.28 & 0.97 \\
-     & R2 & 0.69 & 0.72 & 0.86 & 0.81 \\
+    P-quantile (median) & R1 & 0.94 & 1.19 & 1.24 & 1.02 \\
+     & R2 & 0.79 & 0.77 & 0.83 & 0.82 \\
     \midrule
-    Labelled oracle & R1 & 1.05 & 1.42 & 1.52 & 1.15 \\
-     & R2 & 0.94 & 0.99 & 1.18 & 1.11 \\
+    Labelled oracle & R1 & 1.01 & 1.28 & 1.33 & 1.09 \\
+     & R2 & 0.95 & 0.93 & 1.01 & 0.99 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -299,23 +303,23 @@
 % Source: rq2/tables/gain_by_band.csv
 \begin{table}[htbp]
   \centering
-  \caption{DC2B ratio relative to R3 after the labelled oracle, for \texttt{acc\_std} and each frequency band. One factor per rider would give 1.00 everywhere.}
+  \caption{DC2B ratio relative to R3 after the labelled oracle, for \texttt{std} and each band energy. One factor per rider would give 1.00 everywhere.}
   \label{tab:rq2-gain-band}
   \begin{tabular}{llrrrr}
     \toprule
     Rider & Feature & A7 & A8 & C4 & G5 \\
     \midrule
-    R1 & \texttt{acc\_std} & 1.05 & 1.42 & 1.52 & 1.15 \\
-     & 0.5--5 Hz band & 0.85 & 1.93 & 2.63 & 1.17 \\
-     & 5--10 Hz band & 1.55 & 2.51 & 3.11 & 1.56 \\
-     & 10--20 Hz band & 0.96 & 1.20 & 1.03 & 0.95 \\
-     & 20--50 Hz band & 1.54 & 2.41 & 2.81 & 1.67 \\
+    R1 & \texttt{std} & 1.01 & 1.28 & 1.33 & 1.09 \\
+     & band energy 0.5--5 Hz & 0.79 & 0.79 & 0.98 & 1.37 \\
+     & band energy 5--10 Hz & 0.99 & 0.97 & 0.48 & 0.69 \\
+     & band energy 10--20 Hz & 1.06 & 2.07 & 2.51 & 1.32 \\
+     & band energy 20--50 Hz & 2.07 & 2.36 & 2.74 & 2.46 \\
     \midrule
-    R2 & \texttt{acc\_std} & 0.94 & 0.99 & 1.18 & 1.11 \\
-     & 0.5--5 Hz band & 0.68 & 1.09 & 2.11 & 1.62 \\
-     & 5--10 Hz band & 1.02 & 0.73 & 1.12 & 1.07 \\
-     & 10--20 Hz band & 0.81 & 0.53 & 0.70 & 0.64 \\
-     & 20--50 Hz band & 0.91 & 0.89 & 1.24 & 1.03 \\
+    R2 & \texttt{std} & 0.95 & 0.93 & 1.01 & 0.99 \\
+     & band energy 0.5--5 Hz & 1.07 & 1.93 & 3.01 & 2.72 \\
+     & band energy 5--10 Hz & 1.46 & 0.95 & 0.87 & 1.23 \\
+     & band energy 10--20 Hz & 0.70 & 0.51 & 0.35 & 0.64 \\
+     & band energy 20--50 Hz & 1.03 & 0.94 & 0.96 & 1.05 \\
     \bottomrule
   \end{tabular}
 \end{table}
