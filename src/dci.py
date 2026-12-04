@@ -74,7 +74,10 @@ def load_dci_sensors(zip_path, trim_s=TRIM_S):
     if grav is not None and len(grav):
         grav = grav.rename(columns={"seconds_elapsed": "t"})
     if loc is not None and len(loc) and "speed" in loc.columns:
-        cols = ["t", "speed"] + [c for c in ("latitude", "longitude") if c in loc.columns]
+        extra = [c for c in (
+            "latitude", "longitude", "bearing", "horizontalAccuracy", "verticalAccuracy",
+        ) if c in loc.columns]
+        cols = ["t", "speed"] + extra
         loc = loc.rename(columns={"seconds_elapsed": "t"})[cols]
     else:
         loc = None
@@ -258,39 +261,77 @@ def per_second_dci(vert_df, threshold_g=1.0, bin_s=BIN_S):
 
 
 def attach_location(dci_df, loc):
-    """Interpolate lat/lon/speed (m/s) onto each 1-second DCI bin centre."""
+    """Interpolate lat/lon/speed (m/s) (+ bearing, horizontalAccuracy) onto each 1-s bin centre."""
     out = dci_df.copy()
     out["latitude"] = np.nan
     out["longitude"] = np.nan
     out["speed_ms"] = np.nan
     out["speed_kmh"] = np.nan
+    out["bearing"] = np.nan
+    out["horizontalAccuracy"] = np.nan
     if loc is None or len(loc) == 0:
         return out
 
     loc = loc.dropna(subset=["t"]).sort_values("t")
     mid = out["t_sec"].to_numpy(float) + 0.5
 
+    def _near_interp(series_df, col):
+        ok = series_df.dropna(subset=[col])
+        if ok.empty:
+            return np.full(len(mid), np.nan)
+        t = ok["t"].to_numpy(float)
+        y = ok[col].to_numpy(float)
+        vals = np.interp(mid, t, y, left=np.nan, right=np.nan)
+        near = (mid >= t[0] - 1.5) & (mid <= t[-1] + 1.5)
+        vals = vals.astype(float)
+        vals[~near] = np.nan
+        return vals
+
     speed_ok = loc[loc["speed"] >= 0]
     if len(speed_ok):
-        out["speed_ms"] = np.interp(
-            mid, speed_ok["t"].to_numpy(float), speed_ok["speed"].to_numpy(float),
-            left=np.nan, right=np.nan,
-        )
-        # Only keep interp when mid is near a real GPS fix.
-        t_loc = speed_ok["t"].to_numpy(float)
-        near = (mid >= t_loc[0] - 1.5) & (mid <= t_loc[-1] + 1.5)
-        out.loc[~near, "speed_ms"] = np.nan
+        out["speed_ms"] = _near_interp(speed_ok, "speed")
         out["speed_kmh"] = out["speed_ms"] * 3.6
 
     if {"latitude", "longitude"}.issubset(loc.columns):
         pos = loc.dropna(subset=["latitude", "longitude"])
         pos = pos[(pos.latitude != 0) | (pos.longitude != 0)]
         if len(pos):
-            t_pos = pos["t"].to_numpy(float)
-            near = (mid >= t_pos[0] - 1.5) & (mid <= t_pos[-1] + 1.5)
-            out["latitude"] = np.interp(mid, t_pos, pos["latitude"].to_numpy(float))
-            out["longitude"] = np.interp(mid, t_pos, pos["longitude"].to_numpy(float))
-            out.loc[~near, ["latitude", "longitude"]] = np.nan
+            out["latitude"] = _near_interp(pos, "latitude")
+            out["longitude"] = _near_interp(pos, "longitude")
+
+    if "bearing" in loc.columns:
+        # Bearing is circular; nearest-neighbour is safer than linear interp.
+        # Sensor Logger writes -1 when bearing is unknown.
+        br = loc.dropna(subset=["bearing", "t"]).sort_values("t")
+        br = br[br["bearing"] >= 0]
+        if len(br):
+            t_br = br["t"].to_numpy(float)
+            b_br = br["bearing"].to_numpy(float)
+            idx = np.searchsorted(t_br, mid, side="left")
+            idx = np.clip(idx, 1, len(t_br) - 1)
+            left = idx - 1
+            choose_right = np.abs(t_br[idx] - mid) < np.abs(t_br[left] - mid)
+            nn = np.where(choose_right, idx, left)
+            near = (mid >= t_br[0] - 1.5) & (mid <= t_br[-1] + 1.5)
+            vals = b_br[nn].astype(float)
+            vals[~near] = np.nan
+            out["bearing"] = vals
+
+    if "horizontalAccuracy" in loc.columns:
+        # Prefer max accuracy in a small window (conservative: worse fix wins).
+        ha = loc.dropna(subset=["horizontalAccuracy", "t"]).sort_values("t")
+        if len(ha):
+            t_ha = ha["t"].to_numpy(float)
+            a_ha = ha["horizontalAccuracy"].to_numpy(float)
+            vals = np.full(len(mid), np.nan)
+            for i, m in enumerate(mid):
+                mask = (t_ha >= m - 0.75) & (t_ha <= m + 0.75)
+                if mask.any():
+                    vals[i] = float(np.nanmax(a_ha[mask]))
+                elif (m >= t_ha[0] - 1.5) and (m <= t_ha[-1] + 1.5):
+                    j = int(np.argmin(np.abs(t_ha - m)))
+                    vals[i] = float(a_ha[j])
+            out["horizontalAccuracy"] = vals
     return out
 
 
