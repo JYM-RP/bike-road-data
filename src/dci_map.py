@@ -102,6 +102,62 @@ def _bbox_key(bbox):
     return hashlib.md5(raw.encode()).hexdigest()[:12]
 
 
+def load_cykeldata_edges(
+    shp_path,
+    status_keep=("Eksisterende",),
+    bbox=None,
+):
+    """
+    Load Copenhagen cycle infrastructure shapefile as matching targets.
+
+    Normalises to the same columns used by OSM edges:
+      edge_id, osmid, name, highway, geometry, length_m
+    plus original attrs: status, kategori, under_kate, rute_nr, kommune.
+
+    status_keep: keep only these statuses (default: existing infrastructure).
+    bbox: optional (north, south, east, west) to clip features.
+    """
+    shp_path = Path(shp_path)
+    gdf = gpd.read_file(shp_path)
+    if gdf.crs is None:
+        gdf = gdf.set_crs("EPSG:4326")
+    else:
+        gdf = gdf.to_crs("EPSG:4326")
+
+    if status_keep is not None and "status" in gdf.columns:
+        gdf = gdf[gdf["status"].isin(list(status_keep))].copy()
+
+    if bbox is not None:
+        north, south, east, west = bbox
+        # coarse bbox filter
+        minx, miny, maxx, maxy = gdf.total_bounds
+        gdf = gdf.cx[west:east, south:north].copy()
+
+    gdf = gdf[gdf.geometry.notna()].copy()
+    gdf["edge_id"] = gdf["id"].map(lambda x: f"cykel_{x}")
+    gdf["osmid"] = gdf["id"].astype(str)
+    gdf["name"] = gdf["rutenavn"] if "rutenavn" in gdf.columns else None
+    gdf["highway"] = gdf["kategori"] if "kategori" in gdf.columns else None
+
+    metric = gdf.to_crs(METRIC_CRS)
+    gdf["length_m"] = metric.length.to_numpy()
+
+    keep = [
+        "edge_id", "osmid", "name", "highway", "geometry", "length_m",
+        "status", "kategori", "under_kate", "rute_nr", "kommune",
+    ]
+    keep = [c for c in keep if c in gdf.columns or c == "geometry"]
+    # always keep required
+    for c in ("edge_id", "osmid", "name", "highway", "length_m"):
+        if c not in gdf.columns:
+            gdf[c] = None
+    out = gdf[[c for c in [
+        "edge_id", "osmid", "name", "highway", "geometry", "length_m",
+        "status", "kategori", "under_kate", "rute_nr", "kommune",
+    ] if c in gdf.columns]].reset_index(drop=True)
+    return out
+
+
 def fetch_osm_edges(bbox, cache_dir, custom_filter=CUSTOM_FILTER, force=False):
     """
     Download OSM graph edges for bbox=(north, south, east, west).
@@ -670,10 +726,12 @@ def _lerp_color(t, stops=COMFORT_STOPS):
 def _popup_html(row, edge_attrs=None):
     edge_attrs = edge_attrs or {}
     name = edge_attrs.get("name") or "(unnamed)"
-    hwy = edge_attrs.get("highway") or "?"
+    hwy = edge_attrs.get("highway") or edge_attrs.get("kategori") or "?"
+    status = edge_attrs.get("status")
     sid = getattr(row, "subseg_id", None)
     lines = [
         f"<b>{name}</b> <small>({hwy})</small>",
+        f"status: {status}" if status else None,
         f"subseg: <code>{sid}</code>" if pd.notna(sid) else None,
         f"edge: <code>{row.edge_id}</code>",
         f"DCI* = {row.dci_star:.3f}" if pd.notna(getattr(row, "dci_star", np.nan)) else "DCI* = —",
@@ -770,6 +828,7 @@ def points_map(
     return fmap
 
 
+
 def comfort_map(
     seg,
     edges,
@@ -778,15 +837,25 @@ def comfort_map(
     show_unmatched_edges=False,
     subseg_len_m=SUBSEG_LEN_M,
     draw_subsegments=None,
+    unmatched_points=None,
+    unmatched_radius=3,
+    show_network=False,
+    network_name="Cycle network (.shp)",
+    network_color="#5dade2",
+    network_weight=2,
+    network_opacity=0.45,
+    include_raw_layer=True,
+    initial_layers=None,
 ):
     """
-    Folium map of OSM (sub)segments coloured by balanced comfort.
+    Compact Folium comfort map using GeoJSON layers (browser-friendly).
 
-    draw_subsegments:
-      True  — slice geometries to fixed-length sub-segments
-      False — draw full parent OSM edges
-      None  — auto: True if subseg_id is present and non-null
-    Layers: DCI*, Raw DCI, low-coverage. Esri tiles for local file:// viewing.
+    All overlays are ON by default and listed in the layer control so they can
+    be toggled. Uses one GeoJSON per layer instead of thousands of PolyLine
+    objects, which keeps the HTML small enough for a normal browser.
+
+    initial_layers: None = turn all built overlays on; or an iterable of layer
+    name prefixes to enable (e.g. ("DCI*", "cykeldata")).
     """
     if seg is None or seg.empty:
         raise ValueError("No aggregated segments to plot.")
@@ -811,74 +880,274 @@ def comfort_map(
     if gdf.empty:
         raise ValueError("No drawable segment geometries.")
 
+    # Attach useful attrs for tooltips
+    edge_attrs_tbl = edges.set_index("edge_id") if "edge_id" in edges.columns else None
+    for c in ("name", "highway", "kategori", "status", "under_kate", "rute_nr", "length_m"):
+        if edge_attrs_tbl is not None and c in edge_attrs_tbl.columns and c not in gdf.columns:
+            gdf[c] = gdf["edge_id"].map(edge_attrs_tbl[c])
+
+    # Lightweight properties only (avoid huge HTML)
+    prop_cols = [c for c in [
+        "edge_id", "subseg_id", "dci_star", "dci_raw", "n_users", "n_rides", "n_obs",
+        "mean_heading_diff_deg", "mean_match_dist_m", "low_coverage",
+        "name", "highway", "kategori", "status",
+    ] if c in gdf.columns]
+    gdf_plot = gdf[prop_cols + ["geometry"]].copy()
+    for c in ("dci_star", "dci_raw", "mean_heading_diff_deg", "mean_match_dist_m"):
+        if c in gdf_plot.columns:
+            gdf_plot[c] = pd.to_numeric(gdf_plot[c], errors="coerce").round(3)
+    if "low_coverage" in gdf_plot.columns:
+        gdf_plot["low_coverage"] = gdf_plot["low_coverage"].astype(bool)
+
     try:
-        union = gdf.geometry.union_all()
+        union = gdf_plot.geometry.union_all()
     except AttributeError:
-        union = gdf.geometry.unary_union
+        union = gdf_plot.geometry.unary_union
     cent = union.centroid
+
+    # Default: every overlay on. Pass initial_layers=() for basemap-only.
+    if initial_layers is None:
+        enable_all = True
+        initial = set()
+    else:
+        enable_all = False
+        initial = set(initial_layers)
+
+    def _on(label: str) -> bool:
+        if enable_all:
+            return True
+        return any(label.startswith(x) or x in label for x in initial)
+
     fmap = folium.Map(
         location=[cent.y, cent.x],
-        zoom_start=14,
+        zoom_start=13,
         tiles="Esri.WorldStreetMap",
         control_scale=True,
+        prefer_canvas=True,
     )
 
-    layers = {
-        "DCI* (balanced)": ("dci_star", folium.FeatureGroup(name="DCI* (balanced)", show=True)),
-        "Raw DCI (balanced)": ("dci_raw", folium.FeatureGroup(name="Raw DCI (balanced)", show=False)),
+    def _comfort_style(col):
+        def style_fn(feature):
+            props = feature.get("properties", {})
+            low = bool(props.get("low_coverage", False))
+            val = props.get(col, None)
+            try:
+                val = float(val)
+            except (TypeError, ValueError):
+                val = None
+            color = LOW_COVERAGE_COLOR if low or val is None else _lerp_color(val)
+            return {
+                "color": color,
+                "weight": line_weight,
+                "opacity": 0.9,
+            }
+        return style_fn
+
+    tooltip_fields = [c for c in [
+        "name", "highway", "dci_star", "dci_raw", "n_users", "n_rides", "n_obs",
+        "mean_heading_diff_deg", "subseg_id", "edge_id", "low_coverage",
+    ] if c in gdf_plot.columns]
+    tooltip_aliases = {
+        "name": "name",
+        "highway": "type",
+        "dci_star": "DCI*",
+        "dci_raw": "Raw DCI",
+        "n_users": "users",
+        "n_rides": "rides",
+        "n_obs": "obs",
+        "mean_heading_diff_deg": "heading Δ°",
+        "subseg_id": "subseg",
+        "edge_id": "edge",
+        "low_coverage": "low cov.",
     }
-    low_layer = folium.FeatureGroup(name="Low coverage", show=False)
-    edge_attrs_tbl = edges.set_index("edge_id") if "edge_id" in edges.columns else None
 
-    for _, row in gdf.iterrows():
-        geom = row.geometry
-        if geom is None or geom.is_empty:
-            continue
-        parts = [geom] if geom.geom_type == "LineString" else list(geom.geoms)
-        edge_attrs = {}
-        if edge_attrs_tbl is not None and row.edge_id in edge_attrs_tbl.index:
-            for c in ("name", "highway", "length_m"):
-                if c in edge_attrs_tbl.columns:
-                    edge_attrs[c] = edge_attrs_tbl.loc[row.edge_id, c]
-        tip = _popup_html(row, edge_attrs)
+    def _add_geojson_layer(name, data, style_fn=None, point_style=None):
+        fg = folium.FeatureGroup(name=name, show=_on(name))
+        kwargs = {
+            "data": data,
+            "name": name,
+            "tooltip": folium.GeoJsonTooltip(
+                fields=tooltip_fields,
+                aliases=[tooltip_aliases.get(f, f) for f in tooltip_fields],
+                sticky=True,
+            ) if tooltip_fields and point_style is None else None,
+        }
+        if style_fn is not None:
+            kwargs["style_function"] = style_fn
+        if point_style is not None:
+            kwargs["marker"] = point_style
+            kwargs["tooltip"] = folium.GeoJsonTooltip(
+                fields=[c for c in ["dci_star", "dci_raw", "speed_kmh", "userId"] if c in data.columns]
+                if hasattr(data, "columns") else [],
+                sticky=True,
+            )
+        # Drop None tooltip
+        if kwargs.get("tooltip") is None:
+            kwargs.pop("tooltip", None)
+        folium.GeoJson(**{k: v for k, v in kwargs.items() if v is not None}).add_to(fg)
+        fg.add_to(fmap)
+        return fg
 
-        for _, (col, layer) in layers.items():
-            val = row[col]
-            color = LOW_COVERAGE_COLOR if row.low_coverage else _lerp_color(val)
-            for part in parts:
-                coords = [(y, x) for x, y in part.coords]
-                folium.PolyLine(
-                    coords, color=color, weight=line_weight, opacity=0.9,
-                    tooltip=folium.Tooltip(tip, sticky=True),
-                    popup=folium.Popup(tip, max_width=320),
-                ).add_to(layer)
+    # --- network underlay ---
+    if show_network:
+        net = edges.copy()
+        if net.crs is not None and str(net.crs).upper() != "EPSG:4326":
+            net = net.to_crs("EPSG:4326")
+        # Light simplify for smaller payload
+        try:
+            net = net.to_crs(METRIC_CRS)
+            net["geometry"] = net.geometry.simplify(1.0, preserve_topology=True)
+            net = net.to_crs("EPSG:4326")
+        except Exception:
+            pass
+        keep_net = [c for c in ["edge_id", "name", "highway", "kategori", "status", "geometry"] if c in net.columns]
+        net = net[keep_net]
+        net_label = f"{network_name} (n={len(net)})"
 
-        if row.low_coverage:
-            for part in parts:
-                coords = [(y, x) for x, y in part.coords]
-                folium.PolyLine(
-                    coords, color=LOW_COVERAGE_COLOR, weight=line_weight,
-                    opacity=0.7, tooltip=folium.Tooltip(tip, sticky=True),
-                ).add_to(low_layer)
+        def net_style(_):
+            return {
+                "color": network_color,
+                "weight": network_weight,
+                "opacity": network_opacity,
+            }
+
+        fg = folium.FeatureGroup(name=net_label, show=_on(net_label) or _on(network_name))
+        folium.GeoJson(
+            net,
+            style_function=net_style,
+            tooltip=folium.GeoJsonTooltip(
+                fields=[c for c in ["name", "highway", "status"] if c in net.columns],
+                sticky=True,
+            ),
+        ).add_to(fg)
+        fg.add_to(fmap)
+
+    # --- DCI* / Raw DCI ---
+    dci_name = "DCI* (balanced)"
+    fg = folium.FeatureGroup(name=dci_name, show=_on(dci_name))
+    folium.GeoJson(
+        gdf_plot,
+        style_function=_comfort_style("dci_star"),
+        tooltip=folium.GeoJsonTooltip(
+            fields=tooltip_fields,
+            aliases=[tooltip_aliases.get(f, f) for f in tooltip_fields],
+            sticky=True,
+        ),
+    ).add_to(fg)
+    fg.add_to(fmap)
+
+    if include_raw_layer and "dci_raw" in gdf_plot.columns:
+        raw_name = "Raw DCI (balanced)"
+        fg = folium.FeatureGroup(name=raw_name, show=_on(raw_name))
+        folium.GeoJson(
+            gdf_plot,
+            style_function=_comfort_style("dci_raw"),
+            tooltip=folium.GeoJsonTooltip(
+                fields=tooltip_fields,
+                aliases=[tooltip_aliases.get(f, f) for f in tooltip_fields],
+                sticky=True,
+            ),
+        ).add_to(fg)
+        fg.add_to(fmap)
+
+    # --- low coverage ---
+    if "low_coverage" in gdf_plot.columns and gdf_plot["low_coverage"].any():
+        low = gdf_plot[gdf_plot["low_coverage"]].copy()
+        low_name = f"Low coverage (n={len(low)})"
+        fg = folium.FeatureGroup(name=low_name, show=_on("Low coverage"))
+        folium.GeoJson(
+            low,
+            style_function=lambda _: {
+                "color": LOW_COVERAGE_COLOR, "weight": line_weight, "opacity": 0.75,
+            },
+            tooltip=folium.GeoJsonTooltip(
+                fields=[c for c in ["subseg_id", "edge_id", "n_obs", "dci_star"] if c in low.columns],
+                sticky=True,
+            ),
+        ).add_to(fg)
+        fg.add_to(fmap)
+
+    # --- unmatched GPS points ---
+    if unmatched_points is not None and len(unmatched_points):
+        up = unmatched_points.dropna(subset=["latitude", "longitude"]).copy()
+        if "matched" in up.columns:
+            m = up["matched"]
+            if m.dtype != bool:
+                m = m.astype(str).str.lower().isin(["true", "1"])
+            up = up.loc[~m]
+        up_name = f"Unmatched points (n={len(up)})"
+        if len(up):
+            pts = gpd.GeoDataFrame(
+                up,
+                geometry=[Point(xy) for xy in zip(up["longitude"], up["latitude"])],
+                crs="EPSG:4326",
+            )
+            keep_p = [c for c in [
+                "dci_star", "dci_raw", "speed_kmh", "horizontalAccuracy", "userId", "uploadId", "geometry",
+            ] if c in pts.columns]
+            pts = pts[keep_p]
+            for c in ("dci_star", "dci_raw", "speed_kmh", "horizontalAccuracy"):
+                if c in pts.columns:
+                    pts[c] = pd.to_numeric(pts[c], errors="coerce").round(2)
+
+            fg = folium.FeatureGroup(name=up_name, show=_on("Unmatched points") or _on(up_name))
+            folium.GeoJson(
+                pts,
+                marker=folium.CircleMarker(
+                    radius=unmatched_radius,
+                    color="#c2185b",
+                    fill=True,
+                    fill_color="#c2185b",
+                    fill_opacity=0.75,
+                    weight=0.5,
+                ),
+                tooltip=folium.GeoJsonTooltip(
+                    fields=[c for c in ["dci_star", "dci_raw", "speed_kmh", "horizontalAccuracy", "userId"] if c in pts.columns],
+                    aliases=["DCI*", "Raw DCI", "speed", "HA m", "user"],
+                    sticky=True,
+                ),
+            ).add_to(fg)
+            fg.add_to(fmap)
 
     if show_unmatched_edges:
-        covered = set(seg["edge_id"].dropna().astype(str))
-        other = folium.FeatureGroup(name="OSM edges (no DCI)", show=False)
-        for _, erow in edges.iterrows():
-            if str(erow.edge_id) in covered:
-                continue
-            geom = erow.geometry
-            parts = [geom] if geom.geom_type == "LineString" else list(geom.geoms)
-            for part in parts:
-                coords = [(y, x) for x, y in part.coords]
-                folium.PolyLine(coords, color=UNMATCHED_COLOR, weight=2, opacity=0.35).add_to(other)
-        other.add_to(fmap)
+        # optional: edges with no DCI — skip by default for size; keep hook
+        pass
 
-    for _, layer in layers.values():
-        layer.add_to(fmap)
-    low_layer.add_to(fmap)
     folium.LayerControl(collapsed=False).add_to(fmap)
-    fmap.get_root().html.add_child(folium.Element(_legend_html()))
-    minx, miny, maxx, maxy = gdf.total_bounds
+
+    legend = _legend_html()
+    extras = []
+    if show_network:
+        extras.append(
+            f'<div style="margin-top:6px">'
+            f'<span style="display:inline-block;width:18px;height:6px;background:{network_color};'
+            f'margin-right:6px;vertical-align:middle"></span>{network_name}</div>'
+        )
+    if unmatched_points is not None and len(unmatched_points):
+        extras.append(
+            '<div style="margin-top:6px">'
+            '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;'
+            'background:#c2185b;margin-right:6px;vertical-align:middle"></span>'
+            "unmatched GPS</div>"
+        )
+    extras.append(
+        '<div style="margin-top:8px;color:#555"><i>Toggle layers at top-right</i></div>'
+    )
+    legend = legend.replace("</div>", "".join(extras) + "</div>", 1)
+    fmap.get_root().html.add_child(folium.Element(legend))
+
+    minx, miny, maxx, maxy = gdf_plot.total_bounds
+    if unmatched_points is not None and len(unmatched_points):
+        up = unmatched_points.dropna(subset=["latitude", "longitude"])
+        if "matched" in up.columns:
+            m = up["matched"]
+            if m.dtype != bool:
+                m = m.astype(str).str.lower().isin(["true", "1"])
+            up = up.loc[~m]
+        if len(up):
+            minx = min(minx, float(up["longitude"].min()))
+            maxx = max(maxx, float(up["longitude"].max()))
+            miny = min(miny, float(up["latitude"].min()))
+            maxy = max(maxy, float(up["latitude"].max()))
     fmap.fit_bounds([[miny, minx], [maxy, maxx]])
     return fmap
