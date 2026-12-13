@@ -8,3 +8,8 @@ mlflow
 
 folium
 torch
+scipy
+statsmodels
+osmnx
+geopandas
+shapely
