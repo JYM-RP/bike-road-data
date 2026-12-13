@@ -215,3 +215,19 @@ def make_gru(seed=0):
 def make_gru_2ch(seed=0):
     """For the extra test: magnitude + vertical acceleration."""
     return GRUClassifier(n_channels=2, random_state=seed)
+
+
+# ---------------------------------------------------------------------------
+# Gradient boosting (extra test on the gradientBoostinTest branch)
+# ---------------------------------------------------------------------------
+
+def make_boosting(seed=0):
+    """
+    Gradient boosting: many small decision trees, built one after another,
+    where each new tree tries to fix the mistakes of the trees before it.
+    (A random forest builds its trees independently and lets them vote.)
+    scikit-learn's default settings, with balanced class weights like the
+    random forest. It handles missing values itself.
+    """
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(class_weight="balanced", random_state=seed)
