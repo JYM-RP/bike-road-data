@@ -28,7 +28,8 @@ This updates the files in `tables/` and `figures/`. Use `git diff rq4_rq5/tables
 | Raw DCI against speed, one dot per ride | 7. Report figures (RQ4) | `figures/dci_raw_vs_speed.pgf` |
 | DCI* per stretch | 7. Report figures (RQ4) | `figures/dci_star_by_stretch.pgf` |
 | Median raw DCI and DCI* per stretch | 7. Report figures (RQ4) | `tables/dci_median_by_stretch.csv` |
+| Map of DCI* on the home–ITU commute rides (20 m sub-segments) | `14_itu_home_dci_maps.ipynb`, 5c. Static report map (PDF) | `figures/dci_itu_home_map.pdf` |
 
-The CSV file keeps all decimals. In the report: `\input{tikz/RQ4/<filename>.pgf}`.
+The CSV file keeps all decimals. In the report: `\input{tikz/RQ4/<filename>.pgf}`. The map is a PDF only: `\includegraphics{dci_itu_home_map.pdf}`.
 
-Riders: R1 = `01a08c29db47`, R2 = `Study Owner`, R3 = `d39b06f3fa91`. Stretches: flat asphalt = A1, A3, A5, A7; rough asphalt = A2, A4, A6, A8; gravel = G1, G2, G4, G5; cobblestone = C1, C2, C3, C4.
+Riders: R1 = `01a08c29db47`, R2 = `Study Owner`, R3 = `d39b06f3fa91`. The home–ITU map uses R1 and R2 only (the e-bike ride by R3 is left out). Stretches: flat asphalt = A1, A3, A5, A7; rough asphalt = A2, A4, A6, A8; gravel = G1, G2, G4, G5; cobblestone = C1, C2, C3, C4.

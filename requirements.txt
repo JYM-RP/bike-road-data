@@ -12,4 +12,5 @@ scipy
 statsmodels
 osmnx
 geopandas
+contextily
 shapely
