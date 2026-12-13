@@ -27,15 +27,17 @@ def save_figure(fig, filename):
     """
     Save a figure as PGF in rq4_rq5/figures/. In the report: \\input{tikz/RQ4/<filename>.pgf}.
     LaTeX writes the text in a PGF figure, so it uses the report's font.
+    A PDF copy is saved next to it, so the figure can be previewed without LaTeX.
 
-    Matplotlib needs a local LaTeX (xelatex) to make a PGF file. Without one, the
-    figure is saved as PDF instead (\\includegraphics in the report), with a warning.
+    Matplotlib needs a local LaTeX (xelatex) to make a PGF file. Without one, only
+    the PDF is saved (\\includegraphics in the report), with a warning.
     """
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     if shutil.which(plt.rcParams["pgf.texsystem"]):
         with plt.rc_context({"pgf.rcfonts": False}):
             fig.savefig(FIGURE_DIR / f"{filename}.pgf", bbox_inches="tight")
+            fig.savefig(FIGURE_DIR / f"{filename}.pdf", bbox_inches="tight", backend="pgf")  # same look as the PGF
     else:
-        warnings.warn(f"{plt.rcParams['pgf.texsystem']} not found, so {filename} is saved as PDF, not PGF. "
+        warnings.warn(f"{plt.rcParams['pgf.texsystem']} not found, so {filename} is saved as PDF only, not PGF. "
                       "Install LaTeX (e.g. texlive-xetex) and run again to get the PGF version.")
         fig.savefig(FIGURE_DIR / f"{filename}.pdf", bbox_inches="tight")
