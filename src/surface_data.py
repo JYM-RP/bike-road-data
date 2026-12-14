@@ -6,8 +6,8 @@ them into three surface types:
 
     label            surface
     ---------------  -----------
-    flat             asphalt
-    poor_pavement    asphalt
+    flat             asphalt (smooth asphalt in the report)
+    poor_pavement    asphalt (rough asphalt in the report)
     gravel           gravel
     cobblestone      cobblestone
 
@@ -113,6 +113,7 @@ EXCLUDED_STRETCHES = {
 # Same names as the pilot 1 labels, so `label` means the same in both pilots.
 # Gravel and cobblestone stretches get their surface as label.
 PILOT2_ASPHALT_LABELS = {
+    # In the report: flat = smooth asphalt, poor_pavement = rough asphalt
     "A1": "flat", "A3": "flat", "A5": "flat", "A7": "flat",
     "A2": "poor_pavement", "A4": "poor_pavement", "A6": "poor_pavement", "A8": "poor_pavement",
 }

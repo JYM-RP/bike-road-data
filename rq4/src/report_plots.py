@@ -15,16 +15,16 @@ RIDERS = {"01a08c29db47": "R1", "Study Owner": "R2", "d39b06f3fa91": "R3"}
 RIDER_COLORS = {"R1": BLUE, "R2": "#f47230", "R3": "#00b894"}
 
 # Rows of the 4x4 figure, and the colour of each surface. Asphalt is split into
-# flat and rough asphalt (own assessment of the stretches); both are blue.
+# smooth and rough asphalt (own assessment of the stretches); both are blue.
 STRETCHES = {
-    "flat asphalt": ["A1", "A3", "A5", "A7"],
+    "smooth asphalt": ["A1", "A3", "A5", "A7"],
     "rough asphalt": ["A2", "A4", "A6", "A8"],
     "gravel": ["G1", "G2", "G4", "G5"],
     "cobblestone": ["C1", "C2", "C3", "C4"],
 }
 SURFACE_OF = {s: surface for surface, stretches in STRETCHES.items() for s in stretches}
 SURFACE_COLORS = {
-    "flat asphalt": "#84b9f3",
+    "smooth asphalt": "#84b9f3",
     "rough asphalt": "#1757ac",
     "gravel": "#f2a600",
     "cobblestone": "#c2410c",
@@ -46,7 +46,7 @@ def style():
 
 def dci_raw_vs_speed(ride):
     """
-    Raw DCI against speed, one panel per stretch (rows: flat asphalt, rough asphalt,
+    Raw DCI against speed, one panel per stretch (rows: smooth asphalt, rough asphalt,
     gravel, cobblestone). ride: DataFrame with one row per ride and the columns
     stretch, rider (R1/R2/R3), speed_kmh and dci_raw (ride means).
     One dot per ride, coloured by rider. The grey line is a straight-line fit

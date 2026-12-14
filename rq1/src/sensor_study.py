@@ -25,7 +25,7 @@ def run_cv(win, features, n_repeats=m.N_REPEATS, n_splits=m.PILOT2_N_SPLITS,
     group_col="stretch"), repeated `n_repeats` times.
 
     target  the column to predict: "surface" (default), or "label" for
-            flat vs rough asphalt (pass only the asphalt windows).
+            smooth vs rough asphalt (pass only the asphalt windows).
 
     Returns a dict:
       correct     DataFrame, one row per window, one column per repeat:

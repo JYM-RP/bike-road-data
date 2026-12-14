@@ -36,5 +36,5 @@ The notebooks contain more exploration and experiments than the report describes
 ## Names in the code
 
 - **Riders:** R1 = `01a08c29db47`, R2 = `Study Owner`, R3 = `d39b06f3fa91`
-- **Stretches:** flat asphalt A1, A3, A5, A7; rough asphalt A2, A4, A6, A8; gravel G1, G2, G4, G5; cobblestone C1, C2, C3, C4. A7, A8, G5 and C4 were ridden by all three riders (DC2B).
+- **Stretches:** smooth asphalt A1, A3, A5, A7; rough asphalt A2, A4, A6, A8; gravel G1, G2, G4, G5; cobblestone C1, C2, C3, C4. A7, A8, G5 and C4 were ridden by all three riders (DC2B).
 - **Sensors:** `acc` = accelerometer, `gyro` = gyroscope, `mag` = magnetometer, `gps` = GPS, `baro` = barometer

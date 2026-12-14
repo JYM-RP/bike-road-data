@@ -100,7 +100,7 @@ def normalise_per_rider(win, features, rider_col=RIDER_COL, q=0.10, min_speed_km
     speed_col      the column with the window's speed in km/h
     baselines      optional ready-made table (rider x feature) to use instead
                    of estimating one, e.g. an "oracle" baseline from labelled
-                   flat asphalt. Then q and min_speed_kmh are ignored.
+                   smooth asphalt. Then q and min_speed_kmh are ignored.
 
     Returns (win_norm, baselines):
       win_norm   a copy of `win` with `features` divided by the rider's baseline
