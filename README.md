@@ -10,22 +10,28 @@ Code for our research project at ITU. We use smartphone sensor data from cyclist
 - **RQ4:** How can the comfort level of bike lane segments be quantified and aggregated across multiple users' rides?
 - **RQ5:** How can road condition results from multiple users be aggregated and visualised in a way that is useful for stakeholders of the bicycle network?
 
+## Get the data
+
+A link to a OneDrive folder was uploaded as part of the hand in for this project.
+
 ## Get started
 
 Follow `setup.md` to install the packages and put the data in `data/raw/`. Then open a notebook, choose the `.venv` kernel and click **Run All**.
 
 ## Folders
 
-| Folder | Notebook | Results |
-|---|---|---|
-| `src/` | – | Shared code: load the rides, cut them into 2 s windows, features, random forest, download the data (`sync.py`) |
-| `rq1/` | `rq1_experiments.ipynb` | `tables/`, `figures/` |
-| `rq2/` | `rq2_experiments.ipynb` | `tables/` |
+| Folder | Notebook                | Results                                                                                                                         |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `src/` | –                       | Shared code: load the rides, cut them into 2 s windows, features, random forest, download the data (`sync.py`)                  |
+| `rq1/` | `rq1_experiments.ipynb` | `tables/`, `figures/`                                                                                                           |
+| `rq2/` | `rq2_experiments.ipynb` | `tables/`, `figures/`                                                                                                           |
 | `rq3/` | `rq3_experiments.ipynb` | Scores in the notebook. Each model's result is saved in `results/` and loaded on the next run; delete the folder to train again |
-| `rq4/` | `rq4_analysis.ipynb` | `tables/`, `figures/` |
-| `rq5/` | `rq5_analysis.ipynb` | `figures/` (the map) |
+| `rq4/` | `rq4_analysis.ipynb`    | `tables/`, `figures/`                                                                                                           |
+| `rq5/` | `rq5_analysis.ipynb`    | `figures/` (the map)                                                                                                            |
 
 Each RQ folder has its own code in `src/`. Figures are saved as PGF for LaTeX (`\input{...}`), except the violin plot (RQ4) and the map (RQ5), which are PDF only. CSV files keep all decimals; the report rounds them. Use `git diff rq*/tables` after a run to see if any results changed.
+
+The notebooks contain more exploration and experiments than the report describes. The same goes for the other branches in the GitHub repository (https://github.com/JYM-RP/bike-road-data), where we tried out other models, features and normalisation methods. `main` has the code behind the results in the report.
 
 ## Names in the code
 
