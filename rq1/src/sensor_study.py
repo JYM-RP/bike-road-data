@@ -18,8 +18,8 @@ import model as m
 # Cross-validation that keeps per-stretch results
 # ---------------------------------------------------------------------------
 
-def run_cv(win, features, n_repeats=m.N_REPEATS, n_splits=m.PILOT2_N_SPLITS,
-           group_col=m.PILOT2_GROUP_COL, permute=None, target="surface"):
+def run_cv(win, features, n_repeats=m.N_REPEATS, n_splits=m.DC2_N_SPLITS,
+           group_col=m.DC2_GROUP_COL, permute=None, target="surface"):
     """
     The shared DC2 cross-validation (same folds as model.evaluate with
     group_col="stretch"), repeated `n_repeats` times.
@@ -65,8 +65,8 @@ def run_cv(win, features, n_repeats=m.N_REPEATS, n_splits=m.PILOT2_N_SPLITS,
     return out
 
 
-def run_cv_new_rider(win, features, n_repeats=3, n_splits=m.PILOT2_N_SPLITS,
-                     group_col=m.PILOT2_GROUP_COL, rider_col="userId"):
+def run_cv_new_rider(win, features, n_repeats=3, n_splits=m.DC2_N_SPLITS,
+                     group_col=m.DC2_GROUP_COL, rider_col="userId"):
     """
     New rider AND new road: the crowdsourcing case.
 

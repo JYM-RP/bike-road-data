@@ -20,13 +20,13 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, recall_scor
 N_SPLITS = 5      # cross-validation: rides are split into 5 groups
 N_REPEATS = 5     # the whole thing is repeated 5 times with different groupings
 N_TREES = 300     # trees in the random forest
-GROUP_COL = "uploadId"   # what is kept together in one fold: a ride (pilot 1)
+GROUP_COL = "uploadId"   # what is kept together in one fold: a ride (DC1)
 
-# Pilot 2: keep whole stretches together, so the model is always tested on a
+# DC2: keep whole stretches together, so the model is always tested on a
 # road it has never seen. 4 folds, because there are only 4 cobblestone
 # stretches: then every test fold gets exactly one.
-PILOT2_GROUP_COL = "stretch"
-PILOT2_N_SPLITS = 4
+DC2_GROUP_COL = "stretch"
+DC2_N_SPLITS = 4
 
 
 def make_model(seed=0):
@@ -98,7 +98,7 @@ def balanced_accuracy_equal_groups(y_true, y_pred, groups, classes):
     2. For each surface: the average over its stretches.
     3. The average over the surfaces.
 
-    Why: in pilot 2 the shared stretches (ridden by all three riders) have
+    Why: in DC2 the shared stretches (ridden by all three riders) have
     about three times as many windows. C4 alone is 75% of the cobblestone
     windows, so the normal score mostly measures C4. Here C4 counts as 1 of
     the 4 cobblestone stretches.

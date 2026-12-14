@@ -16,7 +16,7 @@ Pipeline per ride
 
 Usage (notebook):
     import dci
-    labels = sd.load_pilot2_labels(root, RAW, verbose=False)
+    labels = sd.load_dc2_labels(root, RAW, verbose=False)
     labels = labels[labels.zip_exists]
     raw = dci.build_raw_dci_table(labels)
     kept = dci.filter_speed(raw)
@@ -40,7 +40,7 @@ BIN_S = 1.0               # Raw DCI aggregation window
 TRIM_S = sd.TRIM_S        # cut push-off / braking ends (same as surface task)
 META_COLS = [
     "uploadId", "userId", "name", "label", "surface", "stretch",
-    "speed_class", "pilot",
+    "speed_class", "collection",
 ]
 
 

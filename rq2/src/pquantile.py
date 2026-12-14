@@ -3,7 +3,7 @@ Rider normalisation: P-quantile scaling, per rider, with a label-free "smooth ri
 
 Makes the vibration features independent of the rider's setup (phone, mount, bike).
 
-The problem: in pilot 2 all three riders rode the same day 2 roads at about
+The problem: in DC2 all three riders rode the same DC2B stretches at about
 the same speed, but one setup measured ~1.4-1.7x the shaking of another. A
 model trained on one setup then reads "amplified rough asphalt" as cobblestone.
 
@@ -35,7 +35,7 @@ RQ2 compares this with the generic per-rider z-score in zscore.py.
 
 import pandas as pd
 
-RIDER_COL = "userId"   # in pilot 2, one userId = one rider + phone + mount + bike
+RIDER_COL = "userId"   # in DC2, one userId = one rider + phone + mount + bike
 
 # The features of features.py (19 per fast sensor), sorted into two groups.
 # Column names are "<sensor>__mag_<feature>" (computed on the magnitude) or

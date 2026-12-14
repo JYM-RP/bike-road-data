@@ -65,8 +65,8 @@ def make_forest(seed=0):
     return m.make_model(seed)
 
 
-def run_cv(win, features, make_model, n_repeats=m.N_REPEATS, n_splits=m.PILOT2_N_SPLITS,
-           group_col=m.PILOT2_GROUP_COL, target="surface"):
+def run_cv(win, features, make_model, n_repeats=m.N_REPEATS, n_splits=m.DC2_N_SPLITS,
+           group_col=m.DC2_GROUP_COL, target="surface"):
     """
     New-stretch test with the RQ1 folds. Returns a DataFrame with one row per
     window and one column per repeat: True where the model got it right.
@@ -85,8 +85,8 @@ def run_cv(win, features, make_model, n_repeats=m.N_REPEATS, n_splits=m.PILOT2_N
     return pd.DataFrame(correct, index=win.index, columns=[f"seed{i}" for i in range(n_repeats)])
 
 
-def run_cv_new_rider(win, features, make_model, n_repeats=3, n_splits=m.PILOT2_N_SPLITS,
-                     group_col=m.PILOT2_GROUP_COL, rider_col="userId"):
+def run_cv_new_rider(win, features, make_model, n_repeats=3, n_splits=m.DC2_N_SPLITS,
+                     group_col=m.DC2_GROUP_COL, rider_col="userId"):
     """
     New-rider test with the RQ1 folds (a copy of sensor_study.run_cv_new_rider
     where the model can be chosen). Inside each stretch fold, every rider takes

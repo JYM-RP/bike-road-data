@@ -25,8 +25,8 @@ MIN_SPEED_KMH = 5.0   # windows slower than this are dropped (standing still, wa
 MIN_FILL = 0.9        # a window needs at least 90% of the samples it should have
 
 # Extra ride information copied onto every window when the ride table has it
-# (pilot 2). These are bookkeeping, never features.
-EXTRA_META = ["stretch", "speed_class", "pilot"]
+# (DC2). These are bookkeeping, never features.
+EXTRA_META = ["stretch", "speed_class", "collection"]
 
 
 def window_starts(t_first, t_last, window_s=WINDOW_S, step_s=STEP_S):
@@ -112,7 +112,7 @@ def build_window_table(data, recs, **kwargs):
     which ride and person a window came from (needed for a fair train/test split).
     """
     meta_cols = ["uploadId", "label", "surface", "userId"]
-    meta_cols += [c for c in EXTRA_META if c in data.columns]   # pilot 2 has these
+    meta_cols += [c for c in EXTRA_META if c in data.columns]   # DC2 has these
     parts = []
     for row in data[meta_cols].itertuples(index=False):
         rows = make_windows(recs[row.uploadId], **kwargs)

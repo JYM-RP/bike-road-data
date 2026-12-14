@@ -1,5 +1,5 @@
 """
-Load the pilot recordings for the surface-type task.
+Load the DC1 and DC2 recordings for the surface-type task.
 
 The surface task uses four of the recording labels from labels.csv and groups
 them into three surface types:
@@ -73,12 +73,12 @@ def load_surface_labels(repo_root, raw_dir):
 
 
 # ---------------------------------------------------------------------------
-# Pilot 2: labels come from the recording name, not from labels.csv
+# DC2: labels come from the recording name, not from labels.csv (DC1)
 # ---------------------------------------------------------------------------
 
 # <surface>_<stretch>_<speed>-<timestamp>.zip, e.g. gravel_G2_slow-2026-10-26_11-18-05.zip
 # (Sensor Logger adds the timestamp.)
-PILOT2_NAME = re.compile(
+DC2_NAME = re.compile(
     r"^(?P<surface>[a-z]+)_(?P<stretch>[a-z]\d+)_(?P<speed_class>[a-z]+)"
     r"(?:_\d+)?"     # optional repeat number, e.g. asphalt_A5_fast_2
     r"-(?P<date>\d{4}-\d\d-\d\d)_(?P<time>\d\d-\d\d-\d\d)",
@@ -100,41 +100,41 @@ EXCLUDED_STRETCHES = {
     "G3": "should have been deleted (decided by the group)",
 }
 
-# Pilot 2 asphalt stretches were chosen on purpose as smooth or rough asphalt.
-# Same names as the pilot 1 labels, so `label` means the same in both pilots.
+# DC2 asphalt stretches were chosen on purpose as smooth or rough asphalt.
+# Same names as the DC1 labels, so `label` means the same in both data collections.
 # Gravel and cobblestone stretches get their surface as label.
-PILOT2_ASPHALT_LABELS = {
+DC2_ASPHALT_LABELS = {
     # In the report: flat = smooth asphalt, poor_pavement = rough asphalt
     "A1": "flat", "A3": "flat", "A5": "flat", "A7": "flat",
     "A2": "poor_pavement", "A4": "poor_pavement", "A6": "poor_pavement", "A8": "poor_pavement",
 }
 
 
-def load_pilot2_labels(repo_root, raw_dir, verbose=True):
+def load_dc2_labels(repo_root, raw_dir, verbose=True):
     """
-    One row per pilot 2 recording, with the same columns as load_surface_labels()
+    One row per DC2 recording, with the same columns as load_surface_labels()
     plus:
       name         the original recording name (kept as it is, typos and all)
       stretch      which piece of road, e.g. G2
       speed_class  slow / normal / fast, as the rider intended
-      pilot        2
+      collection   DC2
 
     Steps:
-      1. Take all recordings in recordings.csv that are not pilot 1 (labels.csv).
+      1. Take all recordings in recordings.csv that are not DC1 (labels.csv).
       2. Keep the ones whose name follows <surface>_<stretch>_<speed>.
          Commutes, test routes etc. are left out.
       3. Fix known typos (NAME_FIXES).
       4. Drop double uploads: the same ride uploaded twice gets two uploadIds,
          but has the same name, rider and file size. We keep the first one.
       5. Drop stretches listed in EXCLUDED_STRETCHES.
-    `label` is flat / poor_pavement for asphalt (PILOT2_ASPHALT_LABELS), and
-    the surface for gravel and cobblestone, like the pilot 1 labels.
+    `label` is flat / poor_pavement for asphalt (DC2_ASPHALT_LABELS), and
+    the surface for gravel and cobblestone, like the DC1 labels.
     """
     recs = pd.read_csv(raw_dir / "recordings.csv")
-    pilot1 = set(pd.read_csv(repo_root / "labels.csv")["uploadId"])
-    recs = recs[~recs["uploadId"].isin(pilot1)]
+    dc1 = set(pd.read_csv(repo_root / "labels.csv")["uploadId"])
+    recs = recs[~recs["uploadId"].isin(dc1)]
 
-    parts = recs["name"].str.extract(PILOT2_NAME)
+    parts = recs["name"].str.extract(DC2_NAME)
     for col in ["surface", "speed_class"]:
         parts[col] = parts[col].str.lower().replace(NAME_FIXES)
     parts["stretch"] = parts["stretch"].str.upper()
@@ -153,11 +153,11 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
 
     df["start_time"] = df["date"] + " " + df["time"].str.replace("-", ":")
     is_asphalt = df["surface"] == "asphalt"
-    df["label"] = df["surface"].where(~is_asphalt, df["stretch"].map(PILOT2_ASPHALT_LABELS))
+    df["label"] = df["surface"].where(~is_asphalt, df["stretch"].map(DC2_ASPHALT_LABELS))
     unknown = sorted(df.loc[df["label"].isna(), "stretch"].unique())
-    if unknown:   # a new asphalt stretch: add it to PILOT2_ASPHALT_LABELS
+    if unknown:   # a new asphalt stretch: add it to DC2_ASPHALT_LABELS
         print(f"WARNING: asphalt stretches without a flat/poor_pavement label: {unknown}")
-    df["pilot"] = 2
+    df["collection"] = "DC2"
     df["zip_path"] = df["uploadId"].map(lambda u: raw_dir / f"{u}.zip")
     df["zip_exists"] = df["zip_path"].map(Path.exists)
 
@@ -166,7 +166,7 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
     df["speed_class"] = pd.Categorical(df["speed_class"], SPEED_ORDER, ordered=True)
 
     if verbose:
-        print(f"{len(df)} pilot 2 rides kept")
+        print(f"{len(df)} DC2 rides kept")
         print(f"{len(duplicates)} double uploads dropped: {duplicates}")
         print(f"{len(excluded)} rides on excluded stretches {sorted(EXCLUDED_STRETCHES)} dropped: {excluded}")
         print(f"{len(skipped)} recordings not named <surface>_<stretch>_<speed> (left out):")
@@ -174,7 +174,7 @@ def load_pilot2_labels(repo_root, raw_dir, verbose=True):
             print("   ", n)
 
     cols = ["uploadId", "name", "start_time", "label", "surface", "stretch",
-            "speed_class", "userId", "pilot", "zip_path", "zip_exists"]
+            "speed_class", "userId", "collection", "zip_path", "zip_exists"]
     return df[cols].sort_values(["surface", "stretch", "start_time"]).reset_index(drop=True)
 
 
