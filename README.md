@@ -24,7 +24,7 @@ Follow `setup.md` to install the packages and put the data in `data/raw/`. Then 
 | ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `src/` | –                       | Shared code: load the rides, cut them into 2 s windows, features, random forest, download the data (`sync.py`)                  |
 | `rq1/` | `rq1_experiments.ipynb` | `tables/`, `figures/`                                                                                                           |
-| `rq2/` | `rq2_experiments.ipynb` | `tables/`, `figures/`                                                                                                           |
+| `rq2/` | `rq2_experiments.ipynb` | `tables/`                                                                                                                       |
 | `rq3/` | `rq3_experiments.ipynb` | Scores in the notebook. Each model's result is saved in `results/` and loaded on the next run; delete the folder to train again |
 | `rq4/` | `rq4_analysis.ipynb`    | `tables/`, `figures/`                                                                                                           |
 | `rq5/` | `rq5_analysis.ipynb`    | `figures/` (the map)                                                                                                            |

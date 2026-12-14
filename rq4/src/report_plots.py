@@ -1,4 +1,4 @@
-"""Figures for the RQ4 part of the report, in the same style as RQ1 and RQ2 (rq2/src/report_plots.py)."""
+"""Figures for the RQ4 part of the report, in the same style as RQ1 (rq1/src/report_plots.py)."""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -32,7 +32,7 @@ SURFACE_COLORS = {
 
 
 def style():
-    """The same settings as RQ1 and RQ2, so the figures look alike in the report."""
+    """The same settings as RQ1, so the figures look alike in the report."""
     plt.rcParams.update({
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
         "font.family": "serif",   # matches the report; also needed for the .pgf versions to be laid out right
