@@ -11,7 +11,7 @@ src/windows.py          cut the rides into 2 s windows
 src/features.py         the features of each sensor in each window
 rq1/src/sensor_study.py cross-validation, scores and bootstrap intervals
 src/model.py            random forest and cross-validation settings
-rq1/src/tracking.py     save the results
+rq1/src/results.py      save the tables and figures
 rq1/src/report_plots.py make the figures
 ```
 
@@ -23,14 +23,6 @@ rq1/src/report_plots.py make the figures
 2. Open `rq1/rq1_experiments.ipynb`, choose the `.venv` kernel and click **Run All**.
 
 This updates the files in `tables/` and `figures/`. Use `git diff rq1/tables` to see if any results have changed. Very small changes in the last decimals can come from different package versions.
-
-To open the results in MLflow, run this from the main folder and go to http://localhost:5000:
-
-```bash
-mlflow ui --backend-store-uri sqlite:///mlflow.db
-```
-
-Choose the **RQ1** experiment. MLflow results are only saved on your own computer, not in Git.
 
 ## Where the report results come from
 

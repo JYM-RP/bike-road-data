@@ -179,6 +179,16 @@ def bootstrap_diff(ps_a, ps_b, n_boot=5000, seed=0):
     return {"diff": obs, "ci_low": lo, "ci_high": hi, "share_not_better": (diffs <= 0).mean()}
 
 
+def compare(a, b, ps_a, ps_b):
+    """
+    Compare two models (A - B) with the paired bootstrap (bootstrap_diff).
+    ps_a, ps_b: their results per stretch (per_stretch).
+    Significant = the 95% interval doesn't include 0.
+    """
+    res = bootstrap_diff(ps_a, ps_b)
+    return {"a": a, "b": b, **res, "significant": bool(res["ci_low"] > 0 or res["ci_high"] < 0)}
+
+
 def bootstrap_diff_vs_best(ps_a, others, n_boot=5000, seed=0):
     """
     Is A better than ALL the others? One test instead of one per competitor.

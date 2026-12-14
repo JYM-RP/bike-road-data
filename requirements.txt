@@ -4,7 +4,6 @@ python-dotenv
 matplotlib
 ipykernel
 scikit-learn
-mlflow
 
 folium
 torch
