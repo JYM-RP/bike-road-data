@@ -42,3 +42,19 @@ def save_figure(fig, filename):
                       "Install LaTeX (e.g. texlive-xetex) and run again to get the PGF version.")
         fig.savefig(FIGURE_DIR / f"{filename}.pdf", bbox_inches="tight")
 
+
+
+def save_pdf(fig, filename, dpi=300):
+    """
+    Save a figure as PDF only in rq4/figures/ (for figures with many dots, where a PGF
+    file would be very large). In the report: \\includegraphics{<filename>.pdf}.
+    With a local LaTeX (xelatex) the text uses the report's font, as in save_figure.
+    """
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    path = FIGURE_DIR / f"{filename}.pdf"
+    if shutil.which(plt.rcParams["pgf.texsystem"]):
+        with plt.rc_context({"pgf.rcfonts": False}):
+            fig.savefig(path, bbox_inches="tight", dpi=dpi, backend="pgf")
+    else:
+        fig.savefig(path, bbox_inches="tight", dpi=dpi)
+    return path

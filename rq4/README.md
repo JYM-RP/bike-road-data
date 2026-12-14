@@ -25,9 +25,9 @@ This updates the files in `tables/` and `figures/`. Use `git diff rq4/tables` to
 | In the report | Notebook section | File |
 |---|---|---|
 | Raw DCI against speed, one dot per ride | 7. Report figures (RQ4) | `figures/dci_raw_vs_speed.pgf` |
-| DCI* per stretch | 7. Report figures (RQ4) | `figures/dci_star_by_stretch.pgf` |
+| DCI* per stretch (violin plot) | 7. Report figures (RQ4) | `figures/dci_star_by_stretch.pdf` |
 | Median raw DCI and DCI* per stretch | 7. Report figures (RQ4) | `tables/dci_median_by_stretch.csv` |
 
-The CSV file keeps all decimals. In the report: `\input{tikz/RQ4/<filename>.pgf}`.
+The CSV file keeps all decimals. In the report: `\input{tikz/RQ4/dci_raw_vs_speed.pgf}` and `\includegraphics{dci_star_by_stretch.pdf}` (PDF only, as a PGF file with all the dots would be very large).
 
 Riders: R1 = `01a08c29db47`, R2 = `Study Owner`, R3 = `d39b06f3fa91`. Stretches: flat asphalt = A1, A3, A5, A7; rough asphalt = A2, A4, A6, A8; gravel = G1, G2, G4, G5; cobblestone = C1, C2, C3, C4.

@@ -3,7 +3,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
 INK = "#0b0b0b"
 INK_2 = "#52514e"
@@ -84,27 +83,44 @@ def dci_raw_vs_speed(ride):
     return fig
 
 
-def dci_star_by_stretch(seconds, order):
+def dci_star_by_stretch(seconds, order, max_points=400, seed=0):
     """
-    DCI* per stretch as box plots, in the given order (low to high median).
+    DCI* per stretch as violins with the seconds as dots, in the given order (low to high median).
     seconds: DataFrame with one row per second and the columns stretch and dci_star.
-    The box colour is the surface. Whiskers go to 1.5 IQR; points outside are not drawn.
+    The colour is the surface, and the black dot is the median. On stretches with more than
+    max_points seconds, a random sample of max_points is drawn as dots so the plot stays readable
+    (the violin and the median use all seconds). The dots are rasterized to keep the PDF small.
     """
     data = [seconds.loc[seconds["stretch"] == s, "dci_star"].to_numpy(float) for s in order]
-    fig, ax = plt.subplots(figsize=(6.4, 3.0))
-    bp = ax.boxplot(data, tick_labels=order, showfliers=False, widths=0.6, patch_artist=True,
-                    medianprops={"color": INK, "lw": 1.5},
-                    whiskerprops={"color": INK_2, "lw": 1}, capprops={"color": INK_2, "lw": 1},
-                    boxprops={"edgecolor": INK_2, "lw": 1})
-    for box, stretch in zip(bp["boxes"], order):
-        box.set_facecolor(SURFACE_COLORS[SURFACE_OF[stretch]])
+    colors = [SURFACE_COLORS[SURFACE_OF[s]] for s in order]
+    positions = np.arange(1, len(order) + 1)
+
+    fig, ax = plt.subplots(figsize=(6.4, 3.4))
+    parts = ax.violinplot(data, positions=positions, showmeans=False, showmedians=False, showextrema=False)
+    for body, col in zip(parts["bodies"], colors):
+        body.set_facecolor(col)
+        body.set_edgecolor(INK_2)
+        body.set_linewidth(0.6)
+        body.set_alpha(0.35)
+
+    rng = np.random.default_rng(seed)
+    for x, vals, col in zip(positions, data, colors):
+        if len(vals) > max_points:
+            vals = rng.choice(vals, size=max_points, replace=False)
+        jitter = rng.uniform(-0.12, 0.12, size=len(vals))
+        ax.scatter(x + jitter, vals, s=3, alpha=0.35, color=col, edgecolors="none", zorder=3, rasterized=True)
+
+    ax.scatter(positions, [np.median(v) for v in data], s=14, color=INK, zorder=4)
+    ax.set_xticks(positions, order)
+    ax.set_xlim(0.4, len(order) + 0.6)
     ax.set_ylim(0, 1)
     ax.set_ylabel("DCI*")
     ax.set_xlabel("Stretch (ordered by median DCI*)")
     ax.grid(axis="x", visible=False)
     ax.tick_params(axis="x", length=0)
-    handles = [Patch(facecolor=col, edgecolor=INK_2, label=s) for s, col in SURFACE_COLORS.items()]
-    fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 0))
+    handles = [Line2D([], [], ls="none", marker="o", markersize=5, color=col, label=s)
+               for s, col in SURFACE_COLORS.items()]
+    handles.append(Line2D([], [], ls="none", marker="o", markersize=4, color=INK, label="median"))
+    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8, bbox_to_anchor=(0.5, 0))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
-
