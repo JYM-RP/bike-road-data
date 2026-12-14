@@ -77,7 +77,6 @@ COMFORT_STOPS = [
     (1.0, "#1a5276"),
 ]
 LOW_COVERAGE_COLOR = "#9e9e9e"
-UNMATCHED_COLOR = "#bbbbbb"
 
 
 # ---------------------------------------------------------------------------
@@ -100,62 +99,6 @@ def _bbox_key(bbox):
     n, s, e, w = bbox
     raw = f"{n:.5f}_{s:.5f}_{e:.5f}_{w:.5f}"
     return hashlib.md5(raw.encode()).hexdigest()[:12]
-
-
-def load_cykeldata_edges(
-    shp_path,
-    status_keep=("Eksisterende",),
-    bbox=None,
-):
-    """
-    Load Copenhagen cycle infrastructure shapefile as matching targets.
-
-    Normalises to the same columns used by OSM edges:
-      edge_id, osmid, name, highway, geometry, length_m
-    plus original attrs: status, kategori, under_kate, rute_nr, kommune.
-
-    status_keep: keep only these statuses (default: existing infrastructure).
-    bbox: optional (north, south, east, west) to clip features.
-    """
-    shp_path = Path(shp_path)
-    gdf = gpd.read_file(shp_path)
-    if gdf.crs is None:
-        gdf = gdf.set_crs("EPSG:4326")
-    else:
-        gdf = gdf.to_crs("EPSG:4326")
-
-    if status_keep is not None and "status" in gdf.columns:
-        gdf = gdf[gdf["status"].isin(list(status_keep))].copy()
-
-    if bbox is not None:
-        north, south, east, west = bbox
-        # coarse bbox filter
-        minx, miny, maxx, maxy = gdf.total_bounds
-        gdf = gdf.cx[west:east, south:north].copy()
-
-    gdf = gdf[gdf.geometry.notna()].copy()
-    gdf["edge_id"] = gdf["id"].map(lambda x: f"cykel_{x}")
-    gdf["osmid"] = gdf["id"].astype(str)
-    gdf["name"] = gdf["rutenavn"] if "rutenavn" in gdf.columns else None
-    gdf["highway"] = gdf["kategori"] if "kategori" in gdf.columns else None
-
-    metric = gdf.to_crs(METRIC_CRS)
-    gdf["length_m"] = metric.length.to_numpy()
-
-    keep = [
-        "edge_id", "osmid", "name", "highway", "geometry", "length_m",
-        "status", "kategori", "under_kate", "rute_nr", "kommune",
-    ]
-    keep = [c for c in keep if c in gdf.columns or c == "geometry"]
-    # always keep required
-    for c in ("edge_id", "osmid", "name", "highway", "length_m"):
-        if c not in gdf.columns:
-            gdf[c] = None
-    out = gdf[[c for c in [
-        "edge_id", "osmid", "name", "highway", "geometry", "length_m",
-        "status", "kategori", "under_kate", "rute_nr", "kommune",
-    ] if c in gdf.columns]].reset_index(drop=True)
-    return out
 
 
 def fetch_osm_edges(bbox, cache_dir, custom_filter=CUSTOM_FILTER, force=False):
@@ -723,31 +666,6 @@ def _lerp_color(t, stops=COMFORT_STOPS):
     return stops[-1][1]
 
 
-def _popup_html(row, edge_attrs=None):
-    edge_attrs = edge_attrs or {}
-    name = edge_attrs.get("name") or "(unnamed)"
-    hwy = edge_attrs.get("highway") or edge_attrs.get("kategori") or "?"
-    status = edge_attrs.get("status")
-    sid = getattr(row, "subseg_id", None)
-    lines = [
-        f"<b>{name}</b> <small>({hwy})</small>",
-        f"status: {status}" if status else None,
-        f"subseg: <code>{sid}</code>" if pd.notna(sid) else None,
-        f"edge: <code>{row.edge_id}</code>",
-        f"DCI* = {row.dci_star:.3f}" if pd.notna(getattr(row, "dci_star", np.nan)) else "DCI* = —",
-        f"Raw DCI = {row.dci_raw:.3f}" if pd.notna(getattr(row, "dci_raw", np.nan)) else "Raw DCI = —",
-        f"users={row.n_users}, rides={row.n_rides}, obs={row.n_obs}",
-        f"mean heading Δ = {row.mean_heading_diff_deg:.1f}°"
-        if pd.notna(getattr(row, "mean_heading_diff_deg", np.nan)) else None,
-        f"stretches: {row.stretches}" if getattr(row, "stretches", None) else None,
-        f"mean match dist: {row.mean_match_dist_m:.1f} m"
-        if pd.notna(getattr(row, "mean_match_dist_m", np.nan)) else None,
-    ]
-    if getattr(row, "low_coverage", False):
-        lines.append("<i>low coverage</i>")
-    return "<br>".join(b for b in lines if b)
-
-
 def _legend_html():
     swatches = "".join(
         f'<span style="display:inline-block;width:18px;height:10px;background:{c};'
@@ -826,7 +744,6 @@ def points_map(
         [pts["latitude"].max(), pts["longitude"].max()],
     ])
     return fmap
-
 
 
 def comfort_map(

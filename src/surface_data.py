@@ -36,15 +36,6 @@ SURFACE_ORDER = ["asphalt", "gravel", "cobblestone"]
 LABEL_ORDER = ["flat", "poor_pavement", "gravel", "cobblestone"]
 
 
-def find_repo_root(start=None):
-    """Walk up from `start` until we find the folder that has labels.csv."""
-    p = Path(start or Path.cwd()).resolve()
-    for folder in [p, *p.parents]:
-        if (folder / "labels.csv").exists():
-            return folder
-    raise FileNotFoundError("Could not find labels.csv in this folder or any parent folder.")
-
-
 def raw_data_dir(repo_root):
     """data/raw in the repo, unless RAW_DATA_DIR is set in .env."""
     try:
@@ -235,23 +226,3 @@ def load_recording(zip_path, trim_s=TRIM_S):
             s = out[key]
             out[key] = s[(s.t >= start) & (s.t <= end)].reset_index(drop=True)
     return out
-
-
-def summarise_recording(rec):
-    """A few numbers per recording to sanity-check the data."""
-    acc = rec.get("acc")
-    if acc is None or len(acc) < 2:
-        return {"duration_s": np.nan, "acc_rate_hz": np.nan, "acc_std_mag": np.nan,
-                "gyro_rate_hz": np.nan, "mean_speed_kmh": np.nan}
-    duration = acc.t.iloc[-1] - acc.t.iloc[0]
-    gyro = rec.get("gyro")
-    loc = rec.get("loc")
-    speed = loc.speed[loc.speed >= 0] if loc is not None else pd.Series(dtype=float)
-    return {
-        "duration_s": duration,
-        "acc_rate_hz": (len(acc) - 1) / duration if duration > 0 else np.nan,
-        "acc_std_mag": acc.mag.std(),
-        "gyro_rate_hz": ((len(gyro) - 1) / (gyro.t.iloc[-1] - gyro.t.iloc[0])
-                         if gyro is not None and len(gyro) > 1 else np.nan),
-        "mean_speed_kmh": speed.mean() * 3.6 if len(speed) else np.nan,
-    }

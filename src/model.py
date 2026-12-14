@@ -149,42 +149,6 @@ def evaluate(win, features, name, model="forest", n_repeats=N_REPEATS, n_splits=
     return summary, pd.Series(first_pred, index=win.index, name="predicted")
 
 
-def ride_level(win, pred):
-    """
-    Long stretches of road: let all windows of a ride vote, and give the ride
-    the most common predicted surface. Returns one row per ride.
-    """
-    df = win[["uploadId", "label", "surface"]].copy()
-    df["predicted"] = pred
-    rides = df.groupby("uploadId", observed=True).agg(
-        label=("label", "first"),
-        surface=("surface", "first"),
-        predicted=("predicted", lambda p: p.mode()[0]),
-        windows=("predicted", "size"),
-        share_agreeing=("predicted", lambda p: (p == p.mode()[0]).mean()),
-    )
-    rides["correct"] = rides["surface"].astype(str) == rides["predicted"]
-    return rides
-
-
-def feature_importance(win, features, seed=0):
-    """
-    Train one forest on all windows and ask which features it used most.
-    A rough guide only: when two features measure almost the same thing
-    (like acc_std and acc_rms), they share the credit.
-    """
-    clf = make_model(seed).fit(win[features].to_numpy(), win["surface"].astype(str))
-    return pd.Series(clf.feature_importances_, index=features).sort_values(ascending=False)
-
-
-def train_final(win, features, seed=0):
-    """
-    Train one model on ALL the windows. Cross-validation is for measuring how
-    good the model is; this is the model we actually use on new rides.
-    """
-    return make_model(seed).fit(win[features].to_numpy(), win["surface"].astype(str))
-
-
 def predict(clf, windows, features):
     """
     Predicted surface for each window, plus how sure the model is:
