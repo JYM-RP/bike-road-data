@@ -12,7 +12,7 @@ rq4_rq5/src/report_plots.py  make the RQ4 figures
 rq4_rq5/src/results.py       save the RQ4 figures and tables
 ```
 
-`11_dci_raw_and_detrended.ipynb` calculates the raw DCI and DCI* for the DC2 rides and makes the RQ4 figures. `13_testroute1_dci_maps.ipynb` and `14_itu_home_dci_maps.ipynb` make the DCI maps.
+`11_dci_raw_and_detrended.ipynb` calculates the raw DCI and DCI* for the DC2 rides and makes the RQ4 figures. `14_itu_home_dci_maps.ipynb` makes the DCI map.
 
 ## Run it
 

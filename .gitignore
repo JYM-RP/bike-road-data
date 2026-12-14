@@ -230,3 +230,6 @@ maps/
 mlflow.db
 mlruns/
 mlartifacts/
+
+# Cached OpenStreetMap data for the RQ5 maps
+rq4_rq5/cache/
